@@ -1,0 +1,2127 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Excel Leeromgeving – Rekenblad</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --g:#107c41;--gd:#0b5930;--gl:#e6f4ec;--gs:#c3e8d2;
+  --bg:#f7f8fa;--surface:#ffffff;--border:#e2e5ea;--border2:#cdd1d8;
+  --txt:#1a1d23;--txt2:#5a6070;--txt3:#9aa0ad;
+  --blue:#1565c0;--bluebg:#e8f0fe;
+  --amber:#b45309;--amberbg:#fef3c7;
+  --red:#c0392b;--redbg:#fdecea;
+  --radius:10px;--radius-lg:14px;
+  --shadow:0 2px 12px rgba(0,0,0,.07);
+  --shadow-lg:0 8px 32px rgba(0,0,0,.1);
+}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--txt);font-size:14px;line-height:1.6}
+
+/* TOPBAR */
+#topbar{background:var(--g);color:#fff;display:flex;align-items:center;gap:12px;padding:0 20px;height:52px;position:sticky;top:0;z-index:100;box-shadow:0 2px 8px rgba(0,0,0,.2)}
+#topbar svg{width:28px;height:28px;flex-shrink:0}
+#topbar h1{font-size:16px;font-weight:600;letter-spacing:.01em}
+#topbar .meta{font-size:12px;opacity:.75;margin-left:auto}
+#progress-bar-wrap{height:3px;background:rgba(255,255,255,.25);border-radius:2px;width:120px}
+#progress-bar{height:3px;background:#fff;border-radius:2px;transition:width .4s}
+
+/* LAYOUT */
+#shell{display:grid;grid-template-columns:260px 1fr;height:calc(100vh - 52px)}
+
+/* SIDEBAR */
+#sidebar{background:var(--surface);border-right:1px solid var(--border);overflow-y:auto;padding:12px 0}
+.sidebar-chapter{margin-bottom:2px}
+.ch-btn{width:100%;text-align:left;padding:10px 16px;background:none;border:none;cursor:pointer;font-family:'DM Sans',sans-serif;font-size:13px;font-weight:600;color:var(--txt2);display:flex;align-items:center;gap:8px;transition:all .15s}
+.ch-btn:hover{background:var(--bg);color:var(--txt)}
+.ch-btn.open{color:var(--g)}
+.ch-btn .ch-icon{width:22px;height:22px;border-radius:6px;background:var(--gl);color:var(--g);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0}
+.ch-btn.open .ch-icon{background:var(--g);color:#fff}
+.ch-arrow{margin-left:auto;transition:transform .2s;font-size:11px;opacity:.5}
+.ch-btn.open .ch-arrow{transform:rotate(90deg)}
+.fiche-list{display:none}
+.fiche-list.visible{display:block}
+.fiche-btn{width:100%;text-align:left;padding:8px 16px 8px 46px;background:none;border:none;cursor:pointer;font-family:'DM Sans',sans-serif;font-size:12.5px;color:var(--txt2);display:flex;align-items:center;gap:8px;transition:all .15s;position:relative}
+.fiche-btn:hover{background:var(--bg);color:var(--txt)}
+.fiche-btn.active{background:var(--gl);color:var(--g);font-weight:500}
+.fiche-btn .fnum{font-family:'DM Mono',monospace;font-size:11px;opacity:.5;flex-shrink:0;width:32px}
+.fiche-btn .done-dot{width:8px;height:8px;border-radius:50%;margin-left:auto;flex-shrink:0}
+.fiche-btn.done .done-dot{background:var(--g)}
+.fiche-btn:not(.done) .done-dot{background:var(--border2)}
+.sidebar-sep{height:1px;background:var(--border);margin:8px 0}
+
+/* MAIN CONTENT */
+#main{display:grid;grid-template-rows:1fr;overflow:hidden}
+#content-area{display:grid;grid-template-columns:1fr 1fr;gap:0;height:100%;overflow:hidden}
+.panel{overflow-y:auto;height:100%;padding:24px}
+#theory-panel{border-right:1px solid var(--border)}
+#practice-panel{background:var(--bg)}
+
+/* THEORY */
+.fiche-header{display:flex;align-items:flex-start;gap:12px;margin-bottom:20px}
+.fiche-tag{background:var(--g);color:#fff;font-family:'DM Mono',monospace;font-size:11px;font-weight:500;padding:4px 8px;border-radius:6px;white-space:nowrap;flex-shrink:0;margin-top:2px}
+.fiche-title{font-size:18px;font-weight:600;color:var(--txt);line-height:1.3}
+.fiche-subtitle{font-size:13px;color:var(--txt2);margin-top:3px}
+
+.theory-body h3{font-size:14px;font-weight:600;color:var(--txt);margin:18px 0 8px}
+.theory-body h3:first-child{margin-top:0}
+.theory-body p{font-size:13.5px;color:var(--txt2);margin-bottom:10px;line-height:1.65}
+.theory-body ul{padding-left:18px;margin-bottom:10px}
+.theory-body li{font-size:13.5px;color:var(--txt2);margin-bottom:4px;line-height:1.55}
+.theory-body code{font-family:'DM Mono',monospace;font-size:12.5px;background:var(--bg);border:1px solid var(--border);padding:1px 5px;border-radius:4px;color:var(--g)}
+
+.nbn-box{background:var(--amberbg);border:1.5px solid #f59e0b;border-radius:var(--radius);padding:14px 16px;margin:14px 0}
+.nbn-box strong{color:var(--amber);font-size:12px;text-transform:uppercase;letter-spacing:.06em;display:block;margin-bottom:6px}
+.nbn-box ul{padding-left:16px;margin:0}
+.nbn-box li{font-size:13px;color:#78350f;margin-bottom:3px}
+
+.tip-box{background:var(--bluebg);border-left:3px solid var(--blue);border-radius:0 var(--radius) var(--radius) 0;padding:12px 14px;margin:12px 0}
+.tip-box p{font-size:13px;color:#1e3a5f;margin:0}
+
+.step-list{counter-reset:step;list-style:none;padding:0;margin:10px 0}
+.step-list li{counter-increment:step;display:flex;gap:10px;margin-bottom:10px;font-size:13.5px;color:var(--txt2)}
+.step-list li::before{content:counter(step);min-width:22px;height:22px;border-radius:50%;background:var(--g);color:#fff;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0;margin-top:2px}
+.step-list li strong{color:var(--g)}
+
+.shortcut-table{width:100%;border-collapse:collapse;margin:10px 0;font-size:13px}
+.shortcut-table th{background:var(--g);color:#fff;padding:8px 10px;text-align:left;font-weight:500}
+.shortcut-table td{padding:7px 10px;border-bottom:1px solid var(--border);color:var(--txt2)}
+.shortcut-table td:first-child{font-family:'DM Mono',monospace;font-size:12px;color:var(--txt)}
+.shortcut-table tr:last-child td{border-bottom:none}
+.shortcut-table tr:hover td{background:var(--gl)}
+
+/* PRACTICE PANEL */
+.practice-header{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:16px;margin-bottom:16px;box-shadow:var(--shadow)}
+.task-progress{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.task-dots{display:flex;gap:5px}
+.task-dot{width:8px;height:8px;border-radius:50%;background:var(--border2);transition:all .3s}
+.task-dot.done{background:var(--g)}
+.task-dot.active{background:var(--g);box-shadow:0 0 0 3px var(--gs)}
+.task-label{font-size:12px;color:var(--txt3);font-family:'DM Mono',monospace;margin-left:auto}
+
+.task-text{font-size:13.5px;color:var(--txt);line-height:1.6}
+.task-text code{font-family:'DM Mono',monospace;font-size:12.5px;background:var(--gl);border:1px solid var(--gs);padding:1px 6px;border-radius:4px;color:var(--gd)}
+.task-feedback{display:none;align-items:center;gap:8px;margin-top:10px;padding:10px 12px;border-radius:8px;font-size:13px;font-weight:500}
+.task-feedback.correct{display:flex;background:#d1fae5;color:#065f46}
+.task-feedback.wrong{display:flex;background:var(--redbg);color:var(--red)}
+
+/* EXCEL MOCKUP */
+.excel-wrap{background:var(--surface);border:1px solid var(--border2);border-radius:var(--radius-lg);overflow:hidden;box-shadow:var(--shadow)}
+.ribbon{background:#f0f0f0;border-bottom:1px solid var(--border2);padding:6px 10px;display:flex;align-items:center;gap:6px}
+.ribbon-tab{font-size:11.5px;padding:4px 10px;border-radius:4px;cursor:pointer;color:var(--txt2);font-weight:500}
+.ribbon-tab.active{background:var(--g);color:#fff}
+.formula-row{display:flex;align-items:center;background:#fff;border-bottom:1px solid var(--border);padding:3px 6px;gap:6px}
+.name-box{font-family:'DM Mono',monospace;font-size:12px;width:58px;text-align:center;padding:4px 6px;border:1px solid var(--border2);border-radius:4px;background:#fff;font-weight:500}
+.fx-sym{font-style:italic;color:var(--txt3);font-size:13px;padding:0 4px;flex-shrink:0}
+#formula-input{flex:1;border:1px solid var(--border2);padding:4px 8px;font-family:'DM Mono',monospace;font-size:12.5px;border-radius:4px;outline:none;background:#fff}
+#formula-input:focus{border-color:var(--g);box-shadow:0 0 0 2px var(--gs)}
+
+/* GRID */
+.grid-wrap{overflow:auto}
+.xgrid{border-collapse:collapse;width:100%;table-layout:fixed}
+.xgrid td,
+.xgrid th{border:1px solid #e5e5e5;padding:0;height:28px;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.xgrid .rh{background:#f5f5f5;color:var(--txt2);font-size:11.5px;text-align:center;width:32px;user-select:none;border-color:#d0d0d0;font-family:'DM Mono',monospace;position:sticky;left:0;z-index:2}
+.xgrid .ch{background:#f5f5f5;color:var(--txt2);font-size:11.5px;text-align:center;user-select:none;border-color:#d0d0d0;font-family:'DM Mono',monospace;position:sticky;top:0;z-index:3;cursor:pointer}
+.xgrid .ch:hover{background:#e8e8e8}
+.xcell{padding:2px 6px;cursor:pointer;outline:none;transition:background .1s;background:#fff}
+.xcell:hover:not(.xcell-active){background:#f0f8f4}
+.xcell-active{outline:2px solid var(--g) !important;outline-offset:-1px;background:#f0fff7 !important;z-index:4;position:relative}
+.xcell-done{background:#e6f4ec !important}
+.xcell-highlight{background:#fff8e1}
+.xcell-range{background:#c3e8d2 !important;outline:1px solid #107c41}
+.xcell-col-sel{background:#e6f4ec !important}
+.xcell-row-sel{background:#e6f4ec !important}
+.col-selected{background:#c3e8d2 !important;color:#0b5930 !important}
+.row-selected{background:#c3e8d2 !important;color:#0b5930 !important}
+.col-resizer{position:absolute;right:0;top:0;bottom:0;width:5px;cursor:col-resize;background:transparent;z-index:10}
+.col-resizer:hover{background:rgba(16,124,65,.4)}
+.xgrid td,.xgrid th{user-select:none}
+
+/* SHEET TABS */
+.sheet-tabs{background:#ececec;border-top:1px solid var(--border);display:flex;align-items:center;padding:4px 8px;gap:4px}
+.sheet-tab{font-size:11.5px;padding:3px 12px;border-radius:4px 4px 0 0;cursor:pointer;background:#d4d4d4;color:var(--txt2);border:1px solid var(--border2);border-bottom:none}
+.sheet-tab.active{background:#fff;color:var(--g);font-weight:500}
+
+/* BOTTOM NAV */
+.bottom-nav{display:flex;gap:10px;margin-top:14px}
+.btn{padding:9px 18px;border-radius:8px;border:none;cursor:pointer;font-family:'DM Sans',sans-serif;font-size:13px;font-weight:500;transition:all .15s}
+.btn-primary{background:var(--g);color:#fff}
+.btn-primary:hover{background:var(--gd)}
+.btn-secondary{background:var(--surface);color:var(--txt2);border:1px solid var(--border2)}
+.btn-secondary:hover{background:var(--bg)}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+
+.fmt-btn{padding:3px 8px;border:1px solid #e2e5ea;border-radius:4px;background:#fff;cursor:pointer;font-size:13px;min-width:28px;font-family:DM Sans,sans-serif;transition:all .12s}
+.fmt-btn:hover{background:#e6f4ec;border-color:#107c41}
+.fmt-active{background:#107c41 !important;color:#fff !important;border-color:#107c41 !important}
+
+/* COMPLETION */
+#completion-banner{display:none;background:linear-gradient(135deg,var(--gd),var(--g));color:#fff;padding:32px;border-radius:var(--radius-lg);text-align:center;margin-top:12px}
+#completion-banner h2{font-size:22px;margin-bottom:8px}
+#completion-banner p{opacity:.85;font-size:14px}
+
+/* MOBILE */
+@media(max-width:900px){
+  #shell{grid-template-columns:1fr}
+  #sidebar{display:none}
+  #content-area{grid-template-columns:1fr}
+  #theory-panel{display:none}
+}
+
+.fill-handle-dot{position:absolute;right:-3px;bottom:-3px;width:8px;height:8px;background:#107c41;border:1.5px solid #fff;cursor:crosshair;z-index:10}
+.row-resizer{position:absolute;left:0;right:0;bottom:0;height:4px;cursor:row-resize;background:transparent;z-index:10}
+.row-resizer:hover{background:rgba(16,124,65,.35)}
+.col-resizer{position:absolute;right:0;top:0;bottom:0;width:5px;cursor:col-resize;background:transparent;z-index:10}
+.col-resizer:hover{background:rgba(16,124,65,.35)}
+.fmt-btn{padding:3px 8px;border:1px solid #e2e5ea;border-radius:4px;background:#fff;cursor:pointer;font-size:13px;min-width:28px;font-family:DM Sans,sans-serif;transition:all .12s}
+.fmt-btn:hover{background:#e6f4ec;border-color:#107c41}
+.fmt-active{background:#107c41 !important;color:#fff !important;border-color:#107c41 !important}
+.xcell-range{background:#c3e8d2 !important;outline:1px solid #107c41}
+.xcell-col-sel,.xcell-row-sel{background:#e6f4ec !important}
+.col-selected{background:#c3e8d2 !important;color:#0b5930 !important}
+.row-selected{background:#c3e8d2 !important;color:#0b5930 !important}
+.xcell-highlight{background:#fff8e1 !important}
+</style>
+</head>
+<body>
+
+<div id="topbar">
+  <svg viewBox="0 0 28 28" fill="none"><rect width="28" height="28" rx="6" fill="rgba(255,255,255,.2)"/><rect x="5" y="5" width="8" height="8" rx="1.5" fill="#fff"/><rect x="15" y="5" width="8" height="8" rx="1.5" fill="rgba(255,255,255,.6)"/><rect x="5" y="15" width="8" height="8" rx="1.5" fill="rgba(255,255,255,.6)"/><rect x="15" y="15" width="8" height="8" rx="1.5" fill="rgba(255,255,255,.6)"/></svg>
+  <h1>Microsoft Excel – Leeromgeving</h1>
+  <div class="meta">
+    <div style="display:flex;align-items:center;gap:8px">
+      <span id="progress-text" style="font-size:12px">0 / 41 fiches voltooid</span>
+      <div class="progress-bar-wrap" style="width:90px;height:4px;background:rgba(255,255,255,.25);border-radius:2px">
+        <div id="progress-bar" style="height:4px;background:#fff;border-radius:2px;width:0%;transition:width .4s"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="shell">
+
+<div id="sidebar">
+  <div id="sidebar-inner"></div>
+</div>
+
+<div id="main">
+  <div id="content-area">
+    <div class="panel" id="theory-panel">
+      <div id="theory-content">Kies een fiche in de zijbalk om te beginnen.</div>
+    </div>
+    <div class="panel" id="practice-panel">
+      <div id="practice-content">
+        <div style="display:flex;align-items:center;justify-content:center;height:100%;color:var(--txt3);flex-direction:column;gap:12px">
+          <svg width="48" height="48" viewBox="0 0 48 48" fill="none"><rect x="4" y="8" width="40" height="32" rx="4" stroke="var(--txt3)" stroke-width="2"/><line x1="4" y1="18" x2="44" y2="18" stroke="var(--txt3)" stroke-width="1.5"/><line x1="17" y1="8" x2="17" y2="40" stroke="var(--txt3)" stroke-width="1.5"/></svg>
+          <span style="font-size:14px">Selecteer een fiche om te oefenen</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+</div>
+
+<script>const fiches = [
+  {
+    id:'R01', chapter:'Interface & Navigatie', title:'Wat zie je wanneer je een rekenblad opent?',
+    theory:`
+    <div class="fiche-header"><span class="fiche-tag">Fiche R_01</span>
+    <div>
+    <div class="fiche-title">De Excel-interface</div>
+    </div>
+    </div>
+    
+    <div class="theory-body">
+    <p>Een rekenblad was oorspronkelijk een document om tabellen met berekeningen op te stellen. Huidige programma&apos;s zoals Ms Excel kunnen echter veel meer.</p>
+    
+    <h3>Onderdelen</h3>
+    
+    <ul>
+    <li><strong>Naamvak</strong> – toont het adres van de actieve cel</li>
+    
+    <li><strong>Formulebalk</strong> – toont de inhoud van de cel</li>
+    
+    <li><strong>Kolommen</strong> – verticaal, letters (A, B…)</li>
+    
+    <li><strong>Rijen</strong> – horizontaal, cijfers (1, 2…)</li>
+    </ul>
+    </div>
+    `,
+    tasks:[
+      {type:'click', target:'F3', text:'Klik op <code>cel F3</code>. Merk op hoe het <strong>Naamvak</strong> "F3" toont en de <strong>formulebalk</strong> de inhoud weergeeft.'},
+      {type:'click', target:'H8', text:'Klik op <code>cel H8</code> – kruising van kolom H en rij 8.'},
+      {type:'col-select', target:'D', text:'Klik op de <strong>kolomkop D</strong> bovenaan om de volledige kolom D te selecteren.'},
+    ]
+  },
+  {
+    id:'R02', chapter:'Interface & Navigatie', title:'Wat is het verschil tussen een werkblad en een werkmap?',
+    theory:`
+    <div class="fiche-header"><span class="fiche-tag">Fiche R_02</span>
+    <div>
+    <div class="fiche-title">Werkmap vs. werkblad</div>
+    </div>
+    </div>
+    
+    <div class="theory-body">
+    <h3>Werkmap</h3>
+    
+    <p>De <strong>werkmap</strong> is het volledige Excel-bestand (.xlsx).</p>
+    
+    <h3>Werkblad</h3>
+    
+    <p>Een <strong>werkblad</strong> is één tabblad binnen de werkmap (Blad1, Blad2…).</p>
+    
+    <ul>
+    <li>Naam wijzigen via <strong>dubbelklik</strong> op het tabblad</li>
+    
+    <li>Invoegen via 
+    <code>Shift+F11</code></li>
+    
+    <li>Verwijderen via rechtsklik → Verwijderen</li>
+    </ul>
+    
+    <div class="tip-box">
+    <p>💡 Rechtsklik op een tabblad voor het volledige contextmenu.</p>
+    </div>
+    </div>
+    `,
+    tasks:[
+      {type:'input', target:'A1', expected:'werkmap', text:'Typ <code>werkmap</code> in A1 – een werkmap is het volledige .xlsx-bestand.'},
+      {type:'input', target:'A2', expected:'werkblad', text:'Typ <code>werkblad</code> in A2 – een werkblad is één tabblad.'},
+      {type:'sheet-rename', targetName:'Maand1', text:'<strong>Dubbelklik op het tabblad "Blad1"</strong> onderaan het raster en hernoem het naar <code>Maand1</code>. Druk Enter.'},
+    ]
+  },
+  {
+    id:'R03', chapter:'Interface & Navigatie', title:'Wat is het verschil tussen een rij, een kolom en een cel?',
+    theory:`
+    <div class="fiche-header"><span class="fiche-tag">Fiche R_03</span>
+    <div>
+    <div class="fiche-title">Rij, kolom en cel</div>
+    </div>
+    </div>
+    
+    <div class="theory-body">
+    <ul>
+    <li><strong>Kolom</strong> – verticaal, letter (A, B…)</li>
+    
+    <li><strong>Rij</strong> – horizontaal, cijfer (1, 2…)</li>
+    
+    <li><strong>Cel</strong> – kruising van kolom en rij, bv. 
+    <code>B3</code></li>
+    </ul>
+    
+    <div class="tip-box">
+    <p>Het celadres verschijnt altijd in het <strong>Naamvak</strong> linksboven.</p>
+    </div>
+    </div>
+    `,
+    tasks:[
+      {type:'col-select', target:'C', text:'Klik op de kolomkop <strong>C</strong> om de volledige kolom C te selecteren.'},
+      {type:'click', target:'E4', text:'Klik op <code>cel E4</code> – kruising van kolom E en rij 4.'},
+      {type:'click', target:'B7', text:'Klik op <code>cel B7</code> – kolom B, rij 7.'},
+    ]
+  },
+  {
+    id:'R03b', chapter:'Interface & Navigatie', title:'Hoe selecteer je cellen, rijen en kolommen?',
+    theory:`
+    <div class="fiche-header"><span class="fiche-tag">Fiche R_03b</span>
+    <div>
+    <div class="fiche-title">Selecteren</div>
+    </div>
+    </div>
+    
+    <div class="theory-body">
+    <h3>Cel</h3>
+    
+    <p>Klik op de cel.</p>
+    
+    <h3>Rij</h3>
+    
+    <p>Klik op het <strong>rijnummer</strong> links.</p>
+    
+    <h3>Kolom</h3>
+    
+    <p>Klik op de <strong>kolomletter</strong> bovenaan.</p>
+    
+    <h3>Bereik</h3>
+    
+    <p>Klik op startcel en sleep naar eindcel. Of: klik startcel, Shift + klik eindcel.</p>
+    </div>
+    `,
+    tasks:[
+      {type:'col-select', target:'B', text:'Klik op de kolomkop <strong>B</strong> om de volledige kolom B te selecteren.'},
+      {type:'range', target:'B2:D5', text:'Selecteer bereik <code>B2:D5</code>: klik op B2 en sleep naar D5.'},
+      {type:'col-select', target:'E', text:'Klik op kolomkop <strong>E</strong> om kolom E te selecteren.'},
+    ]
+  },
+  {
+    id:'R04', chapter:'Bereiken', title:'Wat is een bereik en hoe geef je het een naam?',
+    theory:`
+    <div class="fiche-header"><span class="fiche-tag">Fiche R_04</span>
+    <div>
+    <div class="fiche-title">Bereiken & namen</div>
+    </div>
+    </div>
+    
+    <div class="theory-body">
+    <p>Een <strong>bereik</strong> is een verzameling cellen. Notatie: 
+    <code>B3:C6</code> = van B3 tot C6.</p>
+    
+    <h3>Naam geven</h3>
+    
+    <ol class="step-list">
+    <li><span>Selecteer het bereik.</span></li>
+    
+    <li><span>Rechtsklik → <strong>Naam definiëren…</strong></span></li>
+    
+    <li><span>Typ de naam → OK.</span></li>
+    </ol>
+    
+    <div class="tip-box">
+    <p>Gebruik de naam in formules: 
+    <code>=SOM(verkoopdata)</code></p>
+    </div>
+    </div>
+    `,
+    tasks:[
+      {type:'range', target:'B2:D5', text:'Selecteer het bereik <code>B2:D5</code> door te slepen van B2 naar D5.'},
+      {type:'context-menu', action:'name-range', rangeName:'verkoopdata', text:'<strong>Rechtsklik</strong> op de selectie → kies <strong>"Naam definiëren…"</strong> → typ <code>verkoopdata</code> → klik OK.'},
+      {type:'range', target:'A1:A8', text:'Selecteer nu het bereik <code>A1:A8</code> – een aaneengesloten bereik in kolom A.'},
+    ]
+  },
+  {
+    id:'R04b', chapter:'Bereiken', title:'Hoe selecteer je aaneengesloten en niet-aaneengesloten bereiken?',
+    theory:`
+    <div class="fiche-header"><span class="fiche-tag">Fiche R_04b</span>
+    <div>
+    <div class="fiche-title">Bereiken selecteren</div>
+    </div>
+    </div>
+    
+    <div class="theory-body">
+    <h3>Aaneengesloten</h3>
+    
+    <ol class="step-list">
+    <li><span>Klik op de startcel.</span></li>
+    
+    <li><span>Sleep naar de eindcel of Shift+klik.</span></li>
+    </ol>
+    
+    <h3>Niet-aaneengesloten</h3>
+    
+    <p>Houd 
+    <code>Ctrl</code> in en selecteer extra bereiken.</p>
+    </div>
+    `,
+    tasks:[
+      {type:'range', target:'A1:C4', text:'Selecteer bereik <code>A1:C4</code> door te slepen van A1 naar C4.'},
+      {type:'range', target:'B2:B8', text:'Selecteer bereik <code>B2:B8</code> (één kolom, meerdere rijen).'},
+      {type:'range', target:'C3:F6', text:'Selecteer bereik <code>C3:F6</code>.'},
+    ]
+  },
+  {
+    id:'R05', chapter:'Gegevensinvoer', title:'Hoe geef je gegevens op een efficiënte manier in?',
+    theory:`
+    <div class="fiche-header"><span class="fiche-tag">Fiche R_05</span>
+    <div>
+    <div class="fiche-title">Gegevensinvoer</div>
+    </div>
+    </div>
+    
+    <div class="theory-body">
+    <ol class="step-list">
+    <li><span>Klik op de cel en typ.</span></li>
+    
+    <li><span><strong>Enter</strong> = bevestigen + cursor naar volgende rij.</span></li>
+    
+    <li><span><strong>Tab</strong> = bevestigen + cursor naar volgende kolom.</span></li>
+    </ol>
+    
+    <p>Excel herkent automatisch tekst (links) en getallen (rechts).</p>
+    </div>
+    `,
+    tasks:[
+      {type:'input', target:'A1', expected:'Naam', text:'Klik op <code>A1</code> en typ <code>Naam</code>. Druk Enter.'},
+      {type:'input', target:'B1', expected:'Leeftijd', text:'Klik op <code>B1</code> en typ <code>Leeftijd</code>. Druk Enter.'},
+      {type:'input', target:'A2', expected:'Jan', text:'Klik op <code>A2</code> en typ <code>Jan</code>. Merk op: tekst staat links, getallen rechts.'},
+    ]
+  },
+  {
+    id:'R06', chapter:'NBN-normen', title:'Hoe zorg je ervoor dat getallen volgens de NBN-normen worden weergegeven?',
+    theory:`
+    <div class="fiche-header"><span class="fiche-tag">Fiche R_06</span>
+    <div>
+    <div class="fiche-title">NBN-norm – Getallen</div>
+    </div>
+    </div>
+    
+    <div class="theory-body">
+    <div class="nbn-box"><strong>NBN-norm</strong>
+    <ul>
+    <li>Decimaalteken: <strong>komma</strong> → 15,89</li>
+    
+    <li>Duizendtal: <strong>spatie</strong> → 15 987</li>
+    
+    <li>&gt;4 cijfers per 3 groeperen → 2 356 789</li>
+    </ul>
+    </div>
+    
+    <ol class="step-list">
+    <li><span>Selecteer de cel(len).</span></li>
+    
+    <li><span>Rechtsklik → <strong>Cellen opmaken…</strong> → Aangepast → typ 
+    <code># ##0,##</code> → OK.</span></li>
+    </ol>
+    </div>
+    `,
+    tasks:[
+      {type:'input', target:'A1', expected:'23654', text:'Typ het getal <code>23654</code> in A1. Correct NBN: <strong>23 654</strong>.'},
+      {type:'number-format', cell:'A1', format:'# ##0,##', text:'<strong>Rechtsklik</strong> op A1 → <strong>Cellen opmaken…</strong> → klik op <em>Aangepast</em> → selecteer of typ de code <code># ##0,##</code> → klik OK.'},
+      {type:'input', target:'A2', expected:'1234567', text:'Typ <code>1234567</code> in A2 (correct NBN: <strong>1 234 567</strong>). Pas ook hier de opmaak toe via het opmaakvenster.'},
+    ]
+  },
+  {
+    id:'R07', chapter:'NBN-normen', title:'Hoe voorzie je een getal van een valutateken?',
+    theory:`
+    <div class="fiche-header"><span class="fiche-tag">Fiche R_07</span>
+    <div>
+    <div class="fiche-title">NBN-norm – Valuta</div>
+    </div>
+    </div>
+    
+    <div class="theory-body">
+    <div class="nbn-box"><strong>NBN-norm – Valuta</strong>
+    <ul>
+    <li>Teken vóór: 
+    <code>€ 15,89</code></li>
+    
+    <li>Afkorting na: 
+    <code>15,89 EUR</code></li>
+    </ul>
+    </div>
+    
+    <ol class="step-list">
+    <li><span>Selecteer de cel(len).</span></li>
+    
+    <li><span>Rechtsklik → <strong>Cellen opmaken…</strong> → <strong>Valuta</strong> → kies € → OK.</span></li>
+    </ol>
+    </div>
+    `,
+    tasks:[
+      {type:'input', target:'B2', expected:'1589', prefill:{'A1':'Product','B1':'Prijs','A2':'Laptop'}, text:'Typ het bedrag <code>1589</code> in B2.'},
+      {type:'number-format', cell:'B2', format:'valuta', text:'<strong>Rechtsklik</strong> op B2 → <strong>Cellen opmaken…</strong> → kies <strong>Valuta</strong> → selecteer het <strong>€</strong>-symbool → klik OK.'},
+      {type:'input', target:'B3', expected:'299', text:'Typ nog een bedrag <code>299</code> in B3 en pas ook hier de valutaopmaak toe via rechtsklik → Cellen opmaken.'},
+    ]
+  },
+  {
+    id:'R08', chapter:'NBN-normen', title:'Hoe zorg je ervoor dat een datum correct wordt weergegeven?',
+    theory:`
+    <div class="fiche-header"><span class="fiche-tag">Fiche R_08</span>
+    <div>
+    <div class="fiche-title">NBN-norm – Datum</div>
+    </div>
+    </div>
+    
+    <div class="theory-body">
+    <div class="nbn-box"><strong>NBN-norm – Datum</strong>
+    <ul>
+    <li>Voluit: 
+    <code>23 september 2013</code></li>
+    
+    <li>Kort: 
+    <code>2013-09-23</code></li>
+    </ul>
+    </div>
+    
+    <ol class="step-list">
+    <li><span>Selecteer de cel.</span></li>
+    
+    <li><span>Rechtsklik → <strong>Cellen opmaken…</strong> → <strong>Datum</strong> → kies formaat → OK.</span></li>
+    </ol>
+    </div>
+    `,
+    tasks:[
+      {type:'input', target:'A1', expected:'23/09/2013', text:'Typ de datum <code>23/09/2013</code> in A1.'},
+      {type:'number-format', cell:'A1', format:'datum', text:'<strong>Rechtsklik</strong> op A1 → <strong>Cellen opmaken…</strong> → kies <strong>Datum</strong> → selecteer het formaat <em>jjjj-mm-dd</em> → klik OK.'},
+      {type:'input', target:'A2', expected:'01/01/2024', text:'Typ nog een datum <code>01/01/2024</code> in A2 en pas ook hier de datumopmaak toe.'},
+    ]
+  },
+  {
+    id:'R09', chapter:'NBN-normen', title:'Hoe voorzie je een getal van een procentteken?',
+    theory:`
+    <div class="fiche-header"><span class="fiche-tag">Fiche R_09</span>
+    <div>
+    <div class="fiche-title">NBN-norm – Procent</div>
+    </div>
+    </div>
+    
+    <div class="theory-body">
+    <div class="nbn-box"><strong>NBN-norm – Procent</strong>
+    <ul>
+    <li>Spatie vóór %: 
+    <code>15 %</code></li>
+    
+    <li>Standaard Excel respecteert dit NIET</li>
+    </ul>
+    </div>
+    
+    <ol class="step-list">
+    <li><span>Selecteer de cel.</span></li>
+    
+    <li><span>Rechtsklik → Cellen opmaken → <strong>Aangepast</strong> → typ 
+    <code># ##0 %</code> → OK.</span></li>
+    </ol>
+    </div>
+    `,
+    tasks:[
+      {type:'input', target:'A1', expected:'15', text:'Typ het getal <code>15</code> in A1 (stelt 15% voor).'},
+      {type:'number-format', cell:'A1', format:'# ##0 %', text:'<strong>Rechtsklik</strong> op A1 → <strong>Cellen opmaken…</strong> → klik op <em>Aangepast</em> → typ de code <code># ##0 %</code> → klik OK. De cel toont nu "15 %".'},
+      {type:'input', target:'A2', expected:'7', text:'Typ <code>7</code> in A2 en pas ook hier de procentopmaak toe via rechtsklik → Cellen opmaken.'},
+    ]
+  },
+  {
+    id:'R10', chapter:'Doorvoeren', title:'Hoe voer je weekdagen en maanden door via de vulgreep?',
+    theory:`
+    <div class="fiche-header"><span class="fiche-tag">Fiche R_10</span>
+    <div>
+    <div class="fiche-title">De vulgreep – tekstreeksen</div>
+    </div>
+    </div>
+    
+    <div class="theory-body">
+    <p>De <strong>vulgreep</strong> is het groene vierkantje rechtsonder in de actieve cel. Sleep het naar beneden om reeksen automatisch aan te vullen.</p>
+    
+    <ul>
+    <li>Weekdagen: typ <em>maandag</em>, sleep vulgreep → dinsdag, woensdag…</li>
+    
+    <li>Maanden: typ <em>januari</em>, sleep → februari, maart…</li>
+    </ul>
+    </div>
+    `,
+    tasks:[
+      {type:'input', target:'A1', expected:'maandag', text:'Typ <code>maandag</code> in A1.'},
+      {type:'fill-handle', from:'A1', to:'A5', fillType:'weekday', text:'Sleep de <strong>vulgreep</strong> (groen vierkantje rechtsonder A1) naar beneden tot <strong>A5</strong>. Excel vult automatisch dinsdag t/m vrijdag in.'},
+      {type:'input', target:'B1', expected:'januari', text:'Typ <code>januari</code> in B1. Sleep daarna de vulgreep van B1 naar B6 voor de eerste 6 maanden.'},
+    ]
+  },
+  {
+    id:'R10b', chapter:'Doorvoeren', title:'Hoe voer je getallenreeksen en formules door?',
+    theory:`
+    <div class="fiche-header"><span class="fiche-tag">Fiche R_10b</span>
+    <div>
+    <div class="fiche-title">De vulgreep – getallen en formules</div>
+    </div>
+    </div>
+    
+    <div class="theory-body">
+    <h3>Getallenreeks</h3>
+    
+    <p>Typ 
+    <code>5</code> in A1 en 
+    <code>10</code> in A2. Selecteer A1:A2 en sleep de vulgreep → 15, 20, 25…</p>
+    
+    <h3>Formule doorvoeren</h3>
+    
+    <p>Typ 
+    <code>=A1*2</code> in B1 en sleep vulgreep → B2 wordt 
+    <code>=A2*2</code>, B3 wordt 
+    <code>=A3*2</code>…</p>
+    </div>
+    `,
+    tasks:[
+      {type:'input', target:'A1', expected:'5', text:'Typ <code>5</code> in A1.'},
+      {type:'input', target:'A2', expected:'10', text:'Typ <code>10</code> in A2. Selecteer A1:A2 samen.'},
+      {type:'fill-handle', from:'A1', to:'A6', fillType:'number', prefill:{'A1':'5','A2':'10'}, text:'Sleep de <strong>vulgreep</strong> van A2 naar <strong>A6</strong> om de reeks 5, 10, 15, 20, 25, 30 aan te vullen.'},
+    ]
+  },
+  {
+    id:'R11', chapter:'Tekstopmaak', title:'Hoe wijzig je de tekstopmaak in een cel?',
+    theory:`
+    <div class="fiche-header"><span class="fiche-tag">Fiche R_11</span>
+    <div>
+    <div class="fiche-title">Tekstopmaak</div>
+    </div>
+    </div>
+    
+    <div class="theory-body">
+    <p>Via Start → rubriek <strong>Lettertype</strong>:</p>
+    
+    <table class="shortcut-table">
+    <tr>
+    <th>Opmaak</th>
+    
+    <th>Sneltoets</th>
+    </tr>
+    
+    <tr>
+    <td>Vet</td>
+    
+    <td>Ctrl+B</td>
+    </tr>
+    
+    <tr>
+    <td>Cursief</td>
+    
+    <td>Ctrl+I</td>
+    </tr>
+    
+    <tr>
+    <td>Onderlijnen</td>
+    
+    <td>Ctrl+U</td>
+    </tr>
+    </table>
+    
+    <p>Tekstkleur: pijltje naast <strong>A</strong>. Opvulkleur: pijltje naast <strong>▣</strong>.</p>
+    </div>
+    `,
+    tasks:[
+      {type:'input', target:'A1', expected:'Verkoop', text:'Typ <code>Verkoop</code> in A1.'},
+      {type:'format', target:'A1', prop:'bold', text:'Klik op <code>A1</code> en klik dan op de knop <strong>B (Vet)</strong> in de opmaakbalk hierboven.'},
+      {type:'format', target:'A1', prop:'color', text:'Klik op <code>A1</code> en wijzig de <strong>tekstkleur</strong> via het kleurpotlood A in de opmaakbalk.'},
+    ]
+  },
+  {
+    id:'R12', chapter:'Tekstopmaak', title:'Hoe wijzig je de uitlijning van de inhoud van een cel?',
+    theory:`
+    <div class="fiche-header"><span class="fiche-tag">Fiche R_12</span>
+    <div>
+    <div class="fiche-title">Uitlijning</div>
+    </div>
+    </div>
+    
+    <div class="theory-body">
+    <p>Start → rubriek <strong>Uitlijning</strong>:</p>
+    
+    <ul>
+    <li><strong>Horizontaal:</strong> Links ⬅, Centreren ☰, Rechts ➡</li>
+    
+    <li><strong>Terugloop:</strong> lange tekst op meerdere regels</li>
+    </ul>
+    
+    <div class="tip-box">
+    <p>Tekst is standaard links, getallen rechts uitgelijnd.</p>
+    </div>
+    </div>
+    `,
+    tasks:[
+      {type:'input', target:'A1', expected:'Maandoverzicht', text:'Typ <code>Maandoverzicht</code> in A1.'},
+      {type:'format', target:'A1', prop:'align', val:'center', text:'Klik op <code>A1</code> en klik op de knop <strong>☰ Centreren</strong> in de opmaakbalk hierboven.'},
+      {type:'format', target:'A1', prop:'bg', text:'Klik op <code>A1</code> en geef de cel een <strong>achtergrondkleur</strong> via het kleurvak ▣ in de opmaakbalk.'},
+    ]
+  },
+  {
+    id:'F01', chapter:'Formules', title:'Basisformules: optellen, aftrekken, vermenigvuldigen, delen',
+    theory:`
+    <div class="fiche-header"><span class="fiche-tag">Formules</span>
+    <div>
+    <div class="fiche-title">Basisoperatoren</div>
+    </div>
+    </div>
+    
+    <div class="theory-body">
+    <table class="shortcut-table">
+    <tr>
+    <th>Operator</th>
+    
+    <th>Voorbeeld</th>
+    
+    <th>Resultaat</th>
+    </tr>
+    
+    <tr>
+    <td>+</td>
+    
+    <td>=A1+B1</td>
+    
+    <td>Optelling</td>
+    </tr>
+    
+    <tr>
+    <td>-</td>
+    
+    <td>=A2-B2</td>
+    
+    <td>Aftrekking</td>
+    </tr>
+    
+    <tr>
+    <td>*</td>
+    
+    <td>=A3*B3</td>
+    
+    <td>Vermenigvuldiging</td>
+    </tr>
+    
+    <tr>
+    <td>/</td>
+    
+    <td>=A4/B4</td>
+    
+    <td>Deling</td>
+    </tr>
+    </table>
+    
+    <div class="tip-box">
+    <p>Volgorde: haakjes → * en / → + en -</p>
+    </div>
+    </div>
+    `,
+    tasks:[
+      {type:'input', target:'C1', expected:'=A1+B1', prefill:{'A1':'25','B1':'5'}, text:'A1=25 en B1=5 zijn ingevuld. Typ in <code>C1</code>: <code>=A1+B1</code> en druk Enter. Resultaat: <strong>30</strong>.'},
+      {type:'input', target:'C2', expected:'=A1-B1', text:'Typ in <code>C2</code>: <code>=A1-B1</code>. Resultaat: <strong>20</strong>.'},
+      {type:'input', target:'C3', expected:'=A1*B1', text:'Typ in <code>C3</code>: <code>=A1*B1</code>. Resultaat: <strong>125</strong>.'},
+    ]
+  },
+  {
+    id:'F02', chapter:'Formules', title:'Formules kopiëren (relatieve celadressering)',
+    theory:`
+    <div class="fiche-header"><span class="fiche-tag">Formules</span>
+    <div>
+    <div class="fiche-title">Relatieve celadressering</div>
+    </div>
+    </div>
+    
+    <div class="theory-body">
+    <p>Bij kopiëren via de <strong>vulgreep</strong> passen celadressen automatisch aan.</p>
+    
+    <p>Voorbeeld: 
+    <code>=A1+B1</code> in C1 → gekopieerd naar C2 wordt 
+    <code>=A2+B2</code>.</p>
+    
+    <div class="tip-box">
+    <p>Typ de formule éénmaal en sleep de vulgreep over alle rijen.</p>
+    </div>
+    </div>
+    `,
+    tasks:[
+      {type:'input', target:'C1', expected:'=A1+B1', prefill:{'A1':'10','B1':'3','A2':'20','B2':'5','A3':'30','B3':'7'}, text:'A1:B3 zijn ingevuld. Typ in <code>C1</code>: <code>=A1+B1</code> (resultaat: 13).'},
+      {type:'fill-handle', from:'C1', to:'C3', fillType:'formula', text:'Sleep de <strong>vulgreep</strong> van C1 naar <strong>C3</strong>. C2 wordt =A2+B2 (25), C3 wordt =A3+B3 (37).'},
+      {type:'input', target:'D1', expected:'=A1*B1', text:'Typ in <code>D1</code>: <code>=A1*B1</code> (resultaat: 30).'},
+    ]
+  },
+  {
+    id:'F03', chapter:'Formules', title:'Absolute celadressering ($)',
+    theory:`
+    <div class="fiche-header"><span class="fiche-tag">Formules</span>
+    <div>
+    <div class="fiche-title">Absolute verwijzingen</div>
+    </div>
+    </div>
+    
+    <div class="theory-body">
+    <p>Dollartekens vergrendelen een adres bij kopiëren:</p>
+    
+    <ul>
+    <li>
+    <code>$A$1</code> – kolom én rij vergrendeld</li>
+    
+    <li>
+    <code>$A1</code> – alleen kolom vergrendeld</li>
+    
+    <li>
+    <code>A$1</code> – alleen rij vergrendeld</li>
+    </ul>
+    
+    <div class="tip-box">
+    <p>
+    <code>F4</code> voegt automatisch $ toe.</p>
+    </div>
+    </div>
+    `,
+    tasks:[
+      {type:'input', target:'A1', expected:'10', text:'Typ <code>10</code> in A1 – de vaste referentiewaarde.'},
+      {type:'input', target:'B1', expected:'=$A$1*2', text:'Typ in <code>B1</code>: <code>=$A$1*2</code>. Resultaat: <strong>20</strong>. $A$1 verandert NIET bij kopiëren.'},
+      {type:'input', target:'B2', expected:'=$A$1*3', text:'Typ in <code>B2</code>: <code>=$A$1*3</code>. Resultaat: <strong>30</strong>. $A$1 blijft altijd verwijzen naar A1.'},
+    ]
+  },
+  {
+    id:'FN01', chapter:'Functies', title:'SOM en GEMIDDELDE',
+    theory:`
+    <div class="fiche-header"><span class="fiche-tag">Functies</span>
+    <div>
+    <div class="fiche-title">SOM en GEMIDDELDE</div>
+    </div>
+    </div>
+    
+    <div class="theory-body">
+    <table class="shortcut-table">
+    <tr>
+    <th>Functie</th>
+    
+    <th>Voorbeeld</th>
+    </tr>
+    
+    <tr>
+    <td>=SOM(bereik)</td>
+    
+    <td>=SOM(A1:A5)</td>
+    </tr>
+    
+    <tr>
+    <td>=GEMIDDELDE(bereik)</td>
+    
+    <td>=GEMIDDELDE(A1:A5)</td>
+    </tr>
+    
+    <tr>
+    <td>=AANTAL(bereik)</td>
+    
+    <td>=AANTAL(A1:A5)</td>
+    </tr>
+    </table>
+    
+    <div class="tip-box">
+    <p>AutoSom-knop (Σ) plaatst automatisch =SOM.</p>
+    </div>
+    </div>
+    `,
+    tasks:[
+      {type:'input', target:'A6', expected:'=SOM(A1:A5)', prefill:{'A1':'10','A2':'20','A3':'30','A4':'40','A5':'50'}, text:'A1:A5 bevatten 10 t/m 50. Bereken de som in <code>A6</code>: <code>=SOM(A1:A5)</code>. Resultaat: <strong>150</strong>.'},
+      {type:'input', target:'B6', expected:'=GEMIDDELDE(A1:A5)', text:'Bereken het gemiddelde in <code>B6</code>: <code>=GEMIDDELDE(A1:A5)</code>. Resultaat: <strong>30</strong>.'},
+      {type:'input', target:'C6', expected:'=AANTAL(A1:A5)', text:'Tel het aantal cellen in <code>C6</code>: <code>=AANTAL(A1:A5)</code>. Resultaat: <strong>5</strong>.'},
+    ]
+  },
+  {
+    id:'FN02', chapter:'Functies', title:'MAX en MIN',
+    theory:`
+    <div class="fiche-header"><span class="fiche-tag">Functies</span>
+    <div>
+    <div class="fiche-title">MAX en MIN</div>
+    </div>
+    </div>
+    
+    <div class="theory-body">
+    <table class="shortcut-table">
+    <tr>
+    <th>Functie</th>
+    
+    <th>Voorbeeld</th>
+    </tr>
+    
+    <tr>
+    <td>=MAX(bereik)</td>
+    
+    <td>=MAX(A1:A5)</td>
+    </tr>
+    
+    <tr>
+    <td>=MIN(bereik)</td>
+    
+    <td>=MIN(A1:A5)</td>
+    </tr>
+    </table>
+    
+    <div class="tip-box">
+    <p>Spreiding: 
+    <code>=MAX(A1:A5)-MIN(A1:A5)</code></p>
+    </div>
+    </div>
+    `,
+    tasks:[
+      {type:'input', target:'B1', expected:'=MAX(A1:A5)', prefill:{'A1':'23576','A2':'15025','A3':'1752','A4':'20987','A5':'35265'}, text:'A1:A5 bevatten reclamekosten. Zoek de hoogste in <code>B1</code>: <code>=MAX(A1:A5)</code>. Resultaat: <strong>35265</strong>.'},
+      {type:'input', target:'B2', expected:'=MIN(A1:A5)', text:'Zoek de laagste in <code>B2</code>: <code>=MIN(A1:A5)</code>. Resultaat: <strong>1752</strong>.'},
+      {type:'input', target:'B3', expected:'=MAX(A1:A5)-MIN(A1:A5)', text:'Bereken de spreiding in <code>B3</code>: <code>=MAX(A1:A5)-MIN(A1:A5)</code>. Resultaat: <strong>33513</strong>.'},
+    ]
+  },
+  {
+    id:'FN03', chapter:'Functies', title:'ALS-functie',
+    theory:`
+    <div class="fiche-header"><span class="fiche-tag">Functies</span>
+    <div>
+    <div class="fiche-title">ALS-functie</div>
+    </div>
+    </div>
+    
+    <div class="theory-body">
+    <code style="display:block;padding:10px;background:var(--bg);border-radius:8px;margin:10px 0">=ALS(voorwaarde; waarde_waar; waarde_onwaar)</code>
+    <p>Voorbeeld: 
+    <code>=ALS(A1>=50;"Geslaagd";"Niet geslaagd")</code></p>
+    
+    <table class="shortcut-table">
+    <tr>
+    <th>Operator</th>
+    
+    <th>Betekenis</th>
+    </tr>
+    
+    <tr>
+    <td>&gt;=</td>
+    
+    <td>Groter of gelijk</td>
+    </tr>
+    
+    <tr>
+    <td>&lt;</td>
+    
+    <td>Kleiner dan</td>
+    </tr>
+    
+    <tr>
+    <td>=</td>
+    
+    <td>Gelijk aan</td>
+    </tr>
+    
+    <tr>
+    <td>&lt;&gt;</td>
+    
+    <td>Niet gelijk</td>
+    </tr>
+    </table>
+    </div>
+    `,
+    tasks:[
+      {type:'input', target:'A1', expected:'75', text:'Typ score <code>75</code> in A1.'},
+      {type:'input', target:'A2', expected:'42', text:'Typ score <code>42</code> in A2.'},
+      {type:'input', target:'B1', expected:'=ALS(A1>=50;"Geslaagd";"Niet geslaagd")', text:'Typ in <code>B1</code>: <code>=ALS(A1>=50;"Geslaagd";"Niet geslaagd")</code>. Resultaat: <strong>Geslaagd</strong>.'},
+    ]
+  },
+  {
+    id:'R13', chapter:'Celopmaak', title:'Hoe voorzie je cellen van randen en opvulkleur?',
+    theory:`
+    <div class="fiche-header"><span class="fiche-tag">Fiche R_13</span>
+    <div>
+    <div class="fiche-title">Celranden &amp; opvulkleur</div>
+    </div>
+    </div>
+    
+    <div class="theory-body">
+    <h3>Celrand</h3>
+    
+    <ol class="step-list">
+    <li><span>Selecteer de cel(len).</span></li>
+    
+    <li><span>Rechtsklik → <strong>Cellen opmaken…</strong> → tabblad <strong>Rand</strong>.</span></li>
+    
+    <li><span>Kies stijl, kleur en klik op de randknop (Omlijnen).</span></li>
+    </ol>
+    
+    <h3>Opvulkleur</h3>
+    
+    <ol class="step-list">
+    <li><span>Rechtsklik → Cellen opmaken → tabblad <strong>Opvulling</strong>.</span></li>
+    
+    <li><span>Kies een kleur → OK.</span></li>
+    </ol>
+    </div>
+    `,
+    tasks:[
+      {type:'range', target:'A1:D1', prefill:{'A1':'Naam','B1':'Straat','C1':'Gemeente','D1':'Tel'}, text:'Selecteer de koptekstrij: bereik <code>A1:D1</code>.'},
+      {type:'cell-border', target:'A1:D1', borderType:'buitenste rand', text:'<strong>Rechtsklik</strong> op de selectie → <strong>Cellen opmaken…</strong> → tabblad <strong>Rand</strong> → klik op de knop <strong>Omlijnen</strong> → klik OK.'},
+      {type:'cell-border', target:'A1:D1', borderType:'opvulkleur', text:'Selecteer opnieuw <code>A1:D1</code> → rechtsklik → <strong>Cellen opmaken…</strong> → tabblad <strong>Opvulling</strong> → kies een kleur → klik OK.'},
+    ]
+  },
+  {
+    id:'R14', chapter:'Celopmaak', title:'Hoe voeg je cellen samen?',
+    theory:`
+    <div class="fiche-header"><span class="fiche-tag">Fiche R_14</span>
+    <div>
+    <div class="fiche-title">Cellen samenvoegen</div>
+    </div>
+    </div>
+    
+    <div class="theory-body">
+    <ol class="step-list">
+    <li><span>Selecteer de cellen (bv. A1:D1).</span></li>
+    
+    <li><span>Start → Uitlijning → <strong>Samenvoegen en centreren</strong>.</span></li>
+    
+    <li><span>Of: rechtsklik → Cellen opmaken → Uitlijning → Cellen samenvoegen.</span></li>
+    </ol>
+    
+    <div class="tip-box">
+    <p>Excel bewaart alleen de inhoud van de meest linkse cel.</p>
+    </div>
+    </div>
+    `,
+    tasks:[
+      {type:'input', target:'A1', expected:'Leveranciersgegevens', text:'Typ <code>Leveranciersgegevens</code> in A1 – dit wordt de koptekst.'},
+      {type:'merge-cells', target:'A1:D1', text:'Selecteer <code>A1:D1</code> en klik op de knop <strong>"⊞ Samenvoegen"</strong> in de opmaakbalk hierboven om de cellen samen te voegen.'},
+      {type:'input', target:'A2', expected:'Naam', text:'Typ <code>Naam</code> in A2 als kolomkop voor de gegevens eronder.'},
+    ]
+  },
+  {
+    id:'R15', chapter:'Celopmaak', title:'Hoe geef je een rij de juiste hoogte?',
+    theory:`
+    <div class="fiche-header"><span class="fiche-tag">Fiche R_15</span>
+    <div>
+    <div class="fiche-title">Rijhoogte aanpassen</div>
+    </div>
+    </div>
+    
+    <div class="theory-body">
+    <h3>Met de muis</h3>
+    
+    <p>Sleep de <strong>onderste rand</strong> van het rijnummer naar de gewenste hoogte.</p>
+    
+    <h3>Via dialoogvenster</h3>
+    
+    <p>Rechtsklik op het rijnummer → <strong>Rijhoogte…</strong> → geef de waarde in punten in (standaard: 15 ptn) → OK.</p>
+    </div>
+    `,
+    tasks:[
+      {type:'input', target:'A1', expected:'Koptekst', text:'Typ <code>Koptekst</code> in A1.'},
+      {type:'row-resize', row:1, targetHeight:35, text:'Sleep de onderste rand van <strong>rijnummer 1</strong> naar beneden om de hoogte te vergroten. Of: <strong>rechtsklik</strong> op rijnummer 1 → <strong>Rijhoogte…</strong> → typ <code>35</code> → OK.'},
+      {type:'row-resize', row:2, targetHeight:25, text:'Pas ook de hoogte van <strong>rij 2</strong> aan via rechtsklik op rijnummer 2 → Rijhoogte → typ <code>25</code> → OK.'},
+    ]
+  },
+  {
+    id:'R16', chapter:'Celopmaak', title:'Hoe geef je een kolom de juiste breedte?',
+    theory:`
+    <div class="fiche-header"><span class="fiche-tag">Fiche R_16</span>
+    <div>
+    <div class="fiche-title">Kolombreedte aanpassen</div>
+    </div>
+    </div>
+    
+    <div class="theory-body">
+    <h3>Met de muis</h3>
+    
+    <p>Sleep de <strong>rechterrand</strong> van de kolomkop. <strong>Dubbelklik</strong> voor AutoAanpassen.</p>
+    
+    <h3>Via dialoogvenster</h3>
+    
+    <p>Rechtsklik op kolomkop → <strong>Kolombreedte…</strong> → geef waarde in (standaard: 8,43) → OK.</p>
+    </div>
+    `,
+    tasks:[
+      {type:'input', target:'A1', expected:'Leveranciersnaam', text:'Typ <code>Leveranciersnaam</code> in A1 – te breed voor de standaardbreedte.'},
+      {type:'col-resize', target:'A', text:'Sleep de <strong>rechterrand van kolomkop A</strong> naar rechts om kolom A breder te maken. Of: rechtsklik op kolomkop A → <strong>Kolombreedte…</strong> → typ <code>20</code> → OK.'},
+      {type:'col-select', target:'B', text:'Klik op kolomkop <strong>B</strong> om die kolom te selecteren. Via rechtsklik → <strong>Kolombreedte AutoAanpassen</strong> past Excel de breedte automatisch aan.'},
+    ]
+  },
+  {
+    id:'R17', chapter:'Celopmaak', title:'Hoe kopieer je een opmaak?',
+    theory:`
+    <div class="fiche-header"><span class="fiche-tag">Fiche R_17</span>
+    <div>
+    <div class="fiche-title">Opmaak kopiëren</div>
+    </div>
+    </div>
+    
+    <div class="theory-body">
+    <ol class="step-list">
+    <li><span>Selecteer de broncel.</span></li>
+    
+    <li><span>Start → Klembord → <strong>Opmaak kopiëren/plakken</strong> (kwastje).</span></li>
+    
+    <li><span>Klik op de doelcel(len).</span></li>
+    </ol>
+    
+    <div class="tip-box">
+    <p>Dubbelklik op het kwastje om meerdere keren toe te passen. Escape om te stoppen.</p>
+    </div>
+    </div>
+    `,
+    tasks:[
+      {type:'input', target:'A1', expected:'Bronopmaak', text:'Typ <code>Bronopmaak</code> in A1.'},
+      {type:'format', target:'A1', prop:'bold', text:'Maak A1 <strong>vet</strong> via de opmaakbalk – dit is de opmaak die je gaat kopiëren.'},
+      {type:'range', target:'B2:D4', text:'Selecteer het doelbereik <code>B2:D4</code>. In Excel gebruik je daarna het kwastje om de opmaak van A1 hierop toe te passen.'},
+    ]
+  },
+  {
+    id:'R18', chapter:'Celopmaak', title:'Hoe stel je een voorwaardelijke opmaak in?',
+    theory:`
+    <div class="fiche-header"><span class="fiche-tag">Fiche R_18</span>
+    <div>
+    <div class="fiche-title">Voorwaardelijke opmaak</div>
+    </div>
+    </div>
+    
+    <div class="theory-body">
+    <ol class="step-list">
+    <li><span>Selecteer de cellen.</span></li>
+    
+    <li><span>Start → Stijlen → <strong>Voorwaardelijke opmaak</strong>.</span></li>
+    
+    <li><span>Markeringsregels → <strong>Kleiner dan…</strong> → vul de grenswaarde in → kies opmaak → OK.</span></li>
+    </ol>
+    
+    <div class="tip-box">
+    <p>Gegevensbalken en Kleurschalen werken automatisch.</p>
+    </div>
+    </div>
+    `,
+    tasks:[
+      {type:'input', target:'A1', expected:'850', text:'Typ voorraad <code>850</code> in A1 (onder de grens van 1000).'},
+      {type:'input', target:'A2', expected:'2000', text:'Typ <code>2000</code> in A2 (boven de grens).'},
+      {type:'range', target:'A1:A4', text:'Selecteer <code>A1:A4</code> en stel voorwaardelijke opmaak in: Start → Voorwaardelijke opmaak → Kleiner dan → <code>1000</code> → rode opvulling → OK.'},
+    ]
+  },
+  {
+    id:'R19', chapter:'Gegevens beheren', title:'Hoe kun je gegevens sorteren?',
+    theory:`
+    <div class="fiche-header"><span class="fiche-tag">Fiche R_19</span>
+    <div>
+    <div class="fiche-title">Gegevens sorteren</div>
+    </div>
+    </div>
+    
+    <div class="theory-body">
+    <ol class="step-list">
+    <li><span>Selecteer de gegevens.</span></li>
+    
+    <li><span>Start → <strong>Sorteren en filteren</strong>.</span></li>
+    
+    <li><span>Kies <em>A naar Z</em> of <em>Z naar A</em>.</span></li>
+    </ol>
+    
+    <p>Meerdere kolommen: <strong>Aangepast sorteren…</strong></p>
+    </div>
+    `,
+    tasks:[
+      {type:'input', target:'A1', expected:'Naam', text:'Typ de kolomkop <code>Naam</code> in A1.'},
+      {type:'input', target:'A2', expected:'Zara', prefill:{'A1':'Naam','B1':'Stad','A3':'Adam','A4':'Marie','B2':'Gent','B3':'Brussel','B4':'Antwerpen'}, text:'Typ <code>Zara</code> in A2. Na sorteren A→Z staat Adam bovenaan.'},
+      {type:'range', target:'A1:B4', text:'Selecteer <code>A1:B4</code> om op te sorteren via Start → Sorteren en filteren → A naar Z.'},
+    ]
+  },
+  {
+    id:'R20', chapter:'Pagina-indeling', title:'Hoe stel je de juiste marges in?',
+    theory:`
+    <div class="fiche-header"><span class="fiche-tag">Fiche R_20</span>
+    <div>
+    <div class="fiche-title">Marges instellen</div>
+    </div>
+    </div>
+    
+    <div class="theory-body">
+    <ol class="step-list">
+    <li><span>Pagina-indeling → <strong>Marges</strong>.</span></li>
+    
+    <li><span>Kies <em>Normaal</em>, <em>Breed</em> of <em>Smal</em>.</span></li>
+    
+    <li><span>Of: <strong>Aangepaste marges</strong> voor eigen waarden.</span></li>
+    </ol>
+    </div>
+    `,
+    tasks:[
+      {type:'input', target:'A1', expected:'Normaal', text:'Typ <code>Normaal</code> in A1 – standaard marges.'},
+      {type:'input', target:'A2', expected:'Smal', text:'Typ <code>Smal</code> in A2 – kleinste marges, maximale ruimte voor gegevens.'},
+      {type:'input', target:'B1', expected:'Aangepaste marges', text:'Typ <code>Aangepaste marges</code> in B1.'},
+    ]
+  },
+  {
+    id:'R21', chapter:'Pagina-indeling', title:'Hoe stel je een kop- en voettekst in?',
+    theory:`
+    <div class="fiche-header"><span class="fiche-tag">Fiche R_21</span>
+    <div>
+    <div class="fiche-title">Kop- en voettekst</div>
+    </div>
+    </div>
+    
+    <div class="theory-body">
+    <ol class="step-list">
+    <li><span>Invoegen → Tekst → <strong>Kop- of voettekst</strong>.</span></li>
+    
+    <li><span>Klik op links, midden of rechts tekstvak.</span></li>
+    
+    <li><span>Typ de tekst.</span></li>
+    
+    <li><span>Beeld → <strong>Normaal</strong> om terug te keren.</span></li>
+    </ol>
+    </div>
+    `,
+    tasks:[
+      {type:'input', target:'A1', expected:'Links', text:'Typ <code>Links</code> in A1 (linkertekstvak koptekst).'},
+      {type:'input', target:'B1', expected:'Midden', text:'Typ <code>Midden</code> in B1 (middelste tekstvak).'},
+      {type:'input', target:'C1', expected:'Rechts', text:'Typ <code>Rechts</code> in C1 (rechtertekstvak).'},
+    ]
+  },
+  {
+    id:'R22', chapter:'Pagina-indeling', title:'Hoe voeg je een paginanummering toe?',
+    theory:`
+    <div class="fiche-header"><span class="fiche-tag">Fiche R_22</span>
+    <div>
+    <div class="fiche-title">Paginanummering</div>
+    </div>
+    </div>
+    
+    <div class="theory-body">
+    <ol class="step-list">
+    <li><span>Invoegen → <strong>Kop- en voettekst</strong>.</span></li>
+    
+    <li><span>Klik in het tekstvak.</span></li>
+    
+    <li><span>Klik op <strong>Paginanummer</strong> → code 
+    <code>&amp;[Pagina]</code> verschijnt.</span></li>
+    </ol>
+    
+    <div class="tip-box">
+    <p>Voor "Pagina 1 van 3": 
+    <code>&amp;[Pagina]</code> + " van " + <strong>Aantal pagina&apos;s</strong>.</p>
+    </div>
+    </div>
+    `,
+    tasks:[
+      {type:'input', target:'A1', expected:'&[Pagina]', text:'Typ de paginanummercode <code>&[Pagina]</code> in A1.'},
+      {type:'input', target:'B1', expected:'&[Pagina] van &[Paginas]', text:'Typ <code>&[Pagina] van &[Paginas]</code> in B1 voor "1 van 3".'},
+      {type:'input', target:'C1', expected:'voettekst', text:'Typ <code>voettekst</code> in C1 – paginanummers staan typisch in de voettekst.'},
+    ]
+  },
+  {
+    id:'R23', chapter:'Pagina-indeling', title:'Hoe pas je afdrukinstellingen aan?',
+    theory:`
+    <div class="fiche-header"><span class="fiche-tag">Fiche R_23</span>
+    <div>
+    <div class="fiche-title">Afdrukinstellingen</div>
+    </div>
+    </div>
+    
+    <div class="theory-body">
+    <h3>Schaal</h3>
+    
+    <p>Pagina-indeling → <strong>Schaal</strong>. Of: <em>Aanpassen aan 1 bij 1 pagina</em>.</p>
+    
+    <h3>Afdruktitels</h3>
+    
+    <p>Pagina-indeling → <strong>Afdruktitels</strong> → typ 
+    <code>$1:$1</code> bij Rijen bovenaan.</p>
+    
+    <h3>Centreren</h3>
+    
+    <p>Pagina-indeling → Marges → Aangepaste marges → Horizontaal/Verticaal aanvinken.</p>
+    </div>
+    `,
+    tasks:[
+      {type:'input', target:'A1', expected:'$1:$1', text:'Typ <code>$1:$1</code> in A1 (notatie voor afdruktitel rij 1 op elke pagina).'},
+      {type:'input', target:'B1', expected:'50%', text:'Typ <code>50%</code> in B1 (schaalinstelling halvering).'},
+      {type:'input', target:'C1', expected:'Horizontaal', text:'Typ <code>Horizontaal</code> in C1 (centreeroptie voor de afdruk).'},
+    ]
+  },
+  {
+    id:'R24', chapter:'Formules & Functies', title:'Hoe stel je een formule op?',
+    theory:`
+    <div class="fiche-header"><span class="fiche-tag">Fiche R_24</span>
+    <div>
+    <div class="fiche-title">Formules opstellen</div>
+    </div>
+    </div>
+    
+    <div class="theory-body">
+    <table class="shortcut-table">
+    <tr>
+    <th>Operator</th>
+    
+    <th>Voorbeeld</th>
+    </tr>
+    
+    <tr>
+    <td>+</td>
+    
+    <td>=B2+C2</td>
+    </tr>
+    
+    <tr>
+    <td>-</td>
+    
+    <td>=B2-C2</td>
+    </tr>
+    
+    <tr>
+    <td>*</td>
+    
+    <td>=B2*C2</td>
+    </tr>
+    
+    <tr>
+    <td>/</td>
+    
+    <td>=B2/C2</td>
+    </tr>
+    </table>
+    </div>
+    `,
+    tasks:[
+      {type:'input', target:'A2', expected:'25', prefill:{'A1':'Getal 1','B1':'Getal 2','C1':'Som'}, text:'Typ <code>25</code> in A2.'},
+      {type:'input', target:'B2', expected:'5', text:'Typ <code>5</code> in B2.'},
+      {type:'input', target:'C2', expected:'=A2+B2', text:'Typ in <code>C2</code>: <code>=A2+B2</code> en druk Enter. Resultaat: <strong>30</strong>.'},
+    ]
+  },
+  {
+    id:'R24b', chapter:'Formules & Functies', title:'Hoe kopieer je formules?',
+    theory:`
+    <div class="fiche-header"><span class="fiche-tag">Fiche R_24b</span>
+    <div>
+    <div class="fiche-title">Formules kopiëren</div>
+    </div>
+    </div>
+    
+    <div class="theory-body">
+    <ol class="step-list">
+    <li><span>Klik de broncel.</span></li>
+    
+    <li><span>Sleep de vulgreep naar de doelcellen.</span></li>
+    
+    <li><span>Celadressen passen automatisch aan.</span></li>
+    </ol>
+    
+    <p>Voorbeeld: 
+    <code>=A1+B1</code> → gekopieerd naar C2 wordt 
+    <code>=A2+B2</code>.</p>
+    </div>
+    `,
+    tasks:[
+      {type:'input', target:'C1', expected:'=A1+B1', prefill:{'A1':'10','B1':'3','A2':'20','B2':'5','A3':'30','B3':'7'}, text:'Typ in <code>C1</code>: <code>=A1+B1</code> (resultaat: 13).'},
+      {type:'fill-handle', from:'C1', to:'C3', fillType:'formula', text:'Sleep de <strong>vulgreep</strong> van C1 naar <strong>C3</strong>. C2=25, C3=37.'},
+      {type:'input', target:'D1', expected:'=A1/B1', text:'Typ in <code>D1</code>: <code>=A1/B1</code> (resultaat: 3,333).'},
+    ]
+  },
+  {
+    id:'R25', chapter:'Formules & Functies', title:'Hoe bereken je de som efficiënt?',
+    theory:`
+    <div class="fiche-header"><span class="fiche-tag">Fiche R_25</span>
+    <div>
+    <div class="fiche-title">SOM-functie en AutoSom</div>
+    </div>
+    </div>
+    
+    <div class="theory-body">
+    <p>
+    <code>=SOM(B3:B7)</code> is veel efficiënter dan 
+    <code>=B3+B4+B5+B6+B7</code>.</p>
+    
+    <ol class="step-list">
+    <li><span>Klik de doelcel.</span></li>
+    
+    <li><span>Start → <strong>AutoSom (Σ)</strong> → Som.</span></li>
+    
+    <li><span>Selecteer het bereik → Enter.</span></li>
+    </ol>
+    </div>
+    `,
+    tasks:[
+      {type:'range', target:'B3:B7', prefill:{'A2':'Media','B2':'Kosten','A3':'Sociale media','B3':'23576','A4':'Internet','B4':'15025','A5':'Radio','B5':'1752','A6':'Drukwerk','B6':'20987','A7':'Televisie','B7':'35265'}, text:'Selecteer eerst het bereik <code>B3:B7</code> – de gegevens voor AutoSom.'},
+      {type:'input', target:'B8', expected:'=SOM(B3:B7)', text:'Bereken de totale som in <code>B8</code>: <code>=SOM(B3:B7)</code>. Resultaat: <strong>96605</strong>.'},
+      {type:'input', target:'B9', expected:'=GEMIDDELDE(B3:B7)', text:'Bereken het gemiddelde in <code>B9</code>: <code>=GEMIDDELDE(B3:B7)</code>. Resultaat: <strong>19321</strong>.'},
+    ]
+  },
+  {
+    id:'R26', chapter:'Formules & Functies', title:'Hoe gebruik je MAX, MIN en GEMIDDELDE?',
+    theory:`
+    <div class="fiche-header"><span class="fiche-tag">Fiche R_26</span>
+    <div>
+    <div class="fiche-title">MAX, MIN en GEMIDDELDE</div>
+    </div>
+    </div>
+    
+    <div class="theory-body">
+    <table class="shortcut-table">
+    <tr>
+    <th>Functie</th>
+    
+    <th>Voorbeeld</th>
+    </tr>
+    
+    <tr>
+    <td>=GEMIDDELDE(bereik)</td>
+    
+    <td>=GEMIDDELDE(B3:B7)</td>
+    </tr>
+    
+    <tr>
+    <td>=MAX(bereik)</td>
+    
+    <td>=MAX(B3:B7)</td>
+    </tr>
+    
+    <tr>
+    <td>=MIN(bereik)</td>
+    
+    <td>=MIN(B3:B7)</td>
+    </tr>
+    </table>
+    </div>
+    `,
+    tasks:[
+      {type:'input', target:'C3', expected:'=MAX(B3:B7)', prefill:{'A3':'Sociale media','B3':'23576','A4':'Internet','B4':'15025','A5':'Radio','B5':'1752','A6':'Drukwerk','B6':'20987','A7':'Televisie','B7':'35265'}, text:'Zoek de hoogste kosten in <code>C3</code>: <code>=MAX(B3:B7)</code>. Resultaat: <strong>35265</strong>.'},
+      {type:'input', target:'C4', expected:'=MIN(B3:B7)', text:'Zoek de laagste kosten in <code>C4</code>: <code>=MIN(B3:B7)</code>. Resultaat: <strong>1752</strong>.'},
+      {type:'input', target:'C5', expected:'=GEMIDDELDE(B3:B7)', text:'Bereken het gemiddelde in <code>C5</code>: <code>=GEMIDDELDE(B3:B7)</code>. Resultaat: <strong>19321</strong>.'},
+    ]
+  },
+  {
+    id:'R27', chapter:'Formules & Functies', title:'Hoe voer je formules in via Functie invoegen?',
+    theory:`
+    <div class="fiche-header"><span class="fiche-tag">Fiche R_27</span>
+    <div>
+    <div class="fiche-title">Functie invoegen via fx</div>
+    </div>
+    </div>
+    
+    <div class="theory-body">
+    <ol class="step-list">
+    <li><span>Selecteer de doelcel.</span></li>
+    
+    <li><span>Klik op <strong>fx</strong> in de formulebalk.</span></li>
+    
+    <li><span>Zoek of selecteer de functie → OK.</span></li>
+    
+    <li><span>Vul de argumenten in het venster in.</span></li>
+    </ol>
+    </div>
+    `,
+    tasks:[
+      {type:'input', target:'B8', expected:'=SOM(B3:B7)', prefill:{'A3':'Sociale media','B3':'23576','A4':'Internet','B4':'15025','A5':'Radio','B5':'1752','A6':'Drukwerk','B6':'20987','A7':'Televisie','B7':'35265'}, text:'Gebruik SOM via de formulebalk in <code>B8</code>: <code>=SOM(B3:B7)</code>. Resultaat: <strong>96605</strong>.'},
+      {type:'input', target:'B9', expected:'=MAX(B3:B7)', text:'Gebruik MAX in <code>B9</code>: <code>=MAX(B3:B7)</code>. Resultaat: <strong>35265</strong>.'},
+      {type:'input', target:'B10', expected:'=MIN(B3:B7)', text:'Gebruik MIN in <code>B10</code>: <code>=MIN(B3:B7)</code>. Resultaat: <strong>1752</strong>.'},
+    ]
+  },
+  {
+    id:'R28', chapter:'Grafieken', title:'Hoe maak je een spreidingsdiagram van een enkele curve?',
+    theory:`
+    <div class="fiche-header"><span class="fiche-tag">Fiche R_28</span>
+    <div>
+    <div class="fiche-title">Spreidingsdiagram – enkele curve</div>
+    </div>
+    </div>
+    
+    <div class="theory-body">
+    <ol class="step-list">
+    <li><span>Selecteer de gegevens (hoeveelheid + prijs).</span></li>
+    
+    <li><span>Invoegen → Grafieken → <strong>Spreidingsgrafiek</strong>.</span></li>
+    
+    <li><span>Assen benoemen via Grafiekontwerp → Astitels.</span></li>
+    </ol>
+    </div>
+    `,
+    tasks:[
+      {type:'input', target:'A1', expected:'Hoeveelheid', text:'Typ <code>Hoeveelheid</code> in A1 (X-as).'},
+      {type:'input', target:'B1', expected:'Prijs', prefill:{'A2':'12','B2':'100','A3':'10','B3':'200','A4':'8','B4':'300','A5':'6','B5':'400'}, text:'Typ <code>Prijs</code> in B1 (Y-as). Datapunten zijn ingevuld.'},
+      {type:'chart', requiredChartType:'Spreiding', text:'Maak een <strong>spreidingsgrafiek</strong> via de knop hieronder → kies "Spreiding".'},
+    ]
+  },
+  {
+    id:'R29', chapter:'Grafieken', title:'Hoe maak je een spreidingsgrafiek van twee curves?',
+    theory:`
+    <div class="fiche-header"><span class="fiche-tag">Fiche R_29</span>
+    <div>
+    <div class="fiche-title">Spreidingsdiagram – twee curves</div>
+    </div>
+    </div>
+    
+    <div class="theory-body">
+    <ol class="step-list">
+    <li><span>Maak een spreidingsgrafiek.</span></li>
+    
+    <li><span>Rechtsklik → <strong>Gegevens selecteren</strong>.</span></li>
+    
+    <li><span>Stel per reeks de juiste X- en Y-waarden in.</span></li>
+    </ol>
+    </div>
+    `,
+    tasks:[
+      {type:'input', target:'A1', expected:'Gevraagde hoeveelheid', text:'Typ <code>Gevraagde hoeveelheid</code> in A1.'},
+      {type:'input', target:'B1', expected:'Aangeboden hoeveelheid', prefill:{'A2':'6','B2':'0','C2':'40','A3':'5','B3':'1','C3':'60','A4':'4','B4':'2','C4':'80'}, text:'Typ <code>Aangeboden hoeveelheid</code> in B1.'},
+      {type:'chart', requiredChartType:'Spreiding', text:'Maak een <strong>spreidingsgrafiek</strong> → kies "Spreiding".'},
+    ]
+  },
+  {
+    id:'R30', chapter:'Grafieken', title:'Hoe maak je een kolomgrafiek of staafdiagram?',
+    theory:`
+    <div class="fiche-header"><span class="fiche-tag">Fiche R_30</span>
+    <div>
+    <div class="fiche-title">Kolomgrafiek &amp; staafdiagram</div>
+    </div>
+    </div>
+    
+    <div class="theory-body">
+    <ol class="step-list">
+    <li><span>Selecteer de gegevens.</span></li>
+    
+    <li><span>Invoegen → Grafieken → <strong>Kolom</strong> of <strong>Staaf</strong>.</span></li>
+    
+    <li><span>Assen benoemen via Grafiekontwerp → Astitels.</span></li>
+    </ol>
+    
+    <div class="tip-box">
+    <p>Staafdiagram = kolomgrafiek met horizontale balken.</p>
+    </div>
+    </div>
+    `,
+    tasks:[
+      {type:'range', target:'A2:B7', prefill:{'A2':'Media','B2':'Kosten','A3':'Sociale media','B3':'23576','A4':'Internet','B4':'15025','A5':'Radio','B5':'1752','A6':'Drukwerk','B6':'20987','A7':'Televisie','B7':'35265'}, text:'Selecteer het gegevensbereik <code>A2:B7</code>.'},
+      {type:'chart', requiredChartType:'Kolom', text:'Maak een <strong>kolomgrafiek</strong> → kies "Kolom".'},
+      {type:'chart', requiredChartType:'Staaf', text:'Maak nu een <strong>staafdiagram</strong> (horizontale balken) → kies "Staaf".'},
+    ]
+  },
+  {
+    id:'R31', chapter:'Grafieken', title:'Hoe maak je een cirkeldiagram?',
+    theory:`
+    <div class="fiche-header"><span class="fiche-tag">Fiche R_31</span>
+    <div>
+    <div class="fiche-title">Cirkeldiagram</div>
+    </div>
+    </div>
+    
+    <div class="theory-body">
+    <ol class="step-list">
+    <li><span>Selecteer de gegevens.</span></li>
+    
+    <li><span>Invoegen → Grafieken → <strong>Cirkeldiagram</strong>.</span></li>
+    
+    <li><span>Labels: Grafiekontwerp → Gegevenslabels → Percentage.</span></li>
+    </ol>
+    </div>
+    `,
+    tasks:[
+      {type:'range', target:'A2:B7', prefill:{'A2':'Media','B2':'Kosten','A3':'Sociale media','B3':'23576','A4':'Internet','B4':'15025','A5':'Radio','B5':'1752','A6':'Drukwerk','B6':'20987','A7':'Televisie','B7':'35265'}, text:'Selecteer het bereik <code>A2:B7</code> voor het cirkeldiagram.'},
+      {type:'chart', requiredChartType:'Cirkel', text:'Maak een <strong>cirkeldiagram</strong> → kies "Cirkel".'},
+      {type:'input', target:'A9', expected:'Percentage', text:'Typ <code>Percentage</code> in A9 – via "Meer opties gegevenslabels" toon je % i.p.v. absolute waarden.'},
+    ]
+  },
+];
+
+const chapters = [...new Set(fiches.map(f=>f.chapter))];
+const done = new Set();
+let activeFiche=null, activeTask=0;
+let cellData={}, cellFmt={}, colWidths={}, rowHeights={}, mergedSet=new Set();
+let selectedRange=[], dragStart=null;
+let isColDrag=false, dragCol=null, dragX0=0, dragW0=0;
+let isRowDrag=false, dragRowN=null, dragY0=0, dragH0=0;
+let fillHandleActive=false, fillFrom=null;
+let namedRanges={}, sheetTabName='Blad1';
+let currentFicheRef=null;
+
+const COLS=['A','B','C','D','E','F','G','H','I','J'];
+const ROWS=10, DEFAULT_W=90, DEFAULT_H=24;
+
+// ── FORMULA ENGINE ──────────────────────────────────────────────────────────
+function cellVal(addr){
+  const raw=(cellData[addr]||'').toString().trim();
+  if(!raw) return 0;
+  if(raw.startsWith('=')) return evalF(raw.slice(1));
+  const n=parseFloat(raw.replace(',','.'));
+  return isNaN(n)?raw:n;
+}
+function parseRef(s){ const m=(s||'').trim().match(/^\$?([A-J])\$?(\d+)$/i); return m?{col:m[1].toUpperCase(),row:parseInt(m[2])}:null; }
+function expandR(f,t){
+  const fc=COLS.indexOf(f.col),tc=COLS.indexOf(t.col),out=[];
+  for(let c=Math.min(fc,tc);c<=Math.max(fc,tc);c++)
+    for(let r=Math.min(f.row,t.row);r<=Math.max(f.row,t.row);r++) out.push(COLS[c]+r);
+  return out;
+}
+function rngVals(rng){
+  const p=rng.split(':'),fr=parseRef(p[0]),tr=parseRef(p[1]);
+  return fr&&tr?expandR(fr,tr).map(cellVal).filter(v=>typeof v==='number'):[];
+}
+function evalF(expr){
+  try{
+    const up=expr.toUpperCase().replace(/\s/g,'');
+    let m;
+    if(m=up.match(/^(SOM|SUM)\(([A-J]\d+:[A-J]\d+)\)$/)) return rngVals(m[2]).reduce((s,v)=>s+v,0);
+    if(m=up.match(/^(GEMIDDELDE|AVERAGE)\(([A-J]\d+:[A-J]\d+)\)$/)){ const v=rngVals(m[2]); return v.length?v.reduce((s,x)=>s+x,0)/v.length:0; }
+    if(m=up.match(/^MAX\(([A-J]\d+:[A-J]\d+)\)$/)){ const v=rngVals(m[1]); return v.length?Math.max(...v):0; }
+    if(m=up.match(/^MIN\(([A-J]\d+:[A-J]\d+)\)$/)){ const v=rngVals(m[1]); return v.length?Math.min(...v):0; }
+    if(m=up.match(/^(AANTAL|COUNT)\(([A-J]\d+:[A-J]\d+)\)$/)) return rngVals(m[2]).length;
+    if(m=expr.match(/^ALS\((.+?)[;,]("?[^;,"]*"?)[;,]("?[^)]*"?)\)$/i)){
+      return evalCond(m[1].trim())?m[2].trim().replace(/^"|"$/g,''):m[3].trim().replace(/^"|"$/g,'');
+    }
+    const res=up.replace(/\$?([A-J])\$?(\d+)/g,(_,c,r)=>{ const v=cellVal(c+r); return typeof v==='number'?v:0; });
+    if(/^[\d+\-*/().\s]+$/.test(res)){ const r=Function('"use strict";return('+res+');')(); return isNaN(r)?'#FOUT':Math.round(r*1e6)/1e6; }
+    return '#FOUT';
+  }catch(e){return '#FOUT';}
+}
+function evalCond(cond){
+  try{
+    const r=cond.replace(/\$?([A-J])\$?(\d+)/gi,(_,c,rr)=>{ const v=cellVal(c.toUpperCase()+rr); return typeof v==='number'?v:'"'+v+'"'; })
+      .replace(/<>/g,'!=').replace(/([^<>!])=/g,'$1==').replace(/==/g,'==').replace(/===/g,'===');
+    return Function('"use strict";return('+r+');')();
+  }catch(e){return false;}
+}
+function fmtN(n){ if(!isFinite(n)) return ''+n; return n.toLocaleString('nl-BE',{maximumFractionDigits:4}); }
+function dispVal(addr){
+  const raw=(cellData[addr]||'').toString().trim();
+  if(!raw) return '';
+  if(raw.startsWith('=')){
+    const v=evalF(raw.slice(1));
+    if(v==='#FOUT') return '#FOUT';
+    return typeof v==='number'?fmtN(v):v;
+  }
+  const fmt=cellFmt[addr]||{};
+  const n=parseFloat(raw.replace(',','.'));
+  if(!isNaN(n)){
+    if(fmt.numFmt==='valuta') return '€ '+fmtN(n);
+    if(fmt.numFmt==='# ##0 %'||fmt.numFmt==='# ##0,00 %') return fmtN(n)+' %';
+    if(fmt.numFmt==='# ##0,##'||fmt.numFmt) return fmtN(n);
+    return fmtN(n);
+  }
+  return raw;
+}
+
+// ── GRID ────────────────────────────────────────────────────────────────────
+function colW(c){ return colWidths[c]||DEFAULT_W; }
+function rowH(r){ return rowHeights[r]||DEFAULT_H; }
+
+function buildGrid(){
+  const t=document.getElementById('xgrid'); if(!t) return;
+  let h='<thead><tr><th class="rh ch corner"></th>';
+  COLS.forEach(c=>h+=`<th class="ch col-head" data-col="${c}" style="width:${colW(c)}px;position:relative">${c}<div class="col-resizer" data-col="${c}"></div></th>`);
+  h+='</tr></thead><tbody>';
+  for(let r=1;r<=ROWS;r++){
+    h+=`<tr style="height:${rowH(r)}px"><td class="rh row-head" data-row="${r}" style="position:relative">${r}<div class="row-resizer" data-row="${r}"></div></td>`;
+    COLS.forEach(c=>{ const a=c+r; h+=`<td class="xcell" id="xcell-${a}" data-addr="${a}" data-col="${c}" data-row="${r}" onclick="cellClick(event,'${a}')" ondblclick="dblClickCell(event,'${a}')" onmousedown="cellMD(event,'${a}')" onmouseover="cellMO(event,'${a}')"></td>`; });
+    h+='</tr>';
+  }
+  t.innerHTML=h+'</tbody>';
+  t.querySelectorAll('.col-head').forEach(th=>th.addEventListener('click',()=>selectCol(th.dataset.col)));
+  t.querySelectorAll('.row-head').forEach(rh=>rh.addEventListener('click',()=>selectRow(parseInt(rh.dataset.row))));
+  t.querySelectorAll('.col-resizer').forEach(r=>r.addEventListener('mousedown',startColResize));
+  t.querySelectorAll('.row-resizer').forEach(r=>r.addEventListener('mousedown',startRowResize));
+  refreshAllCells();
+}
+function refreshAllCells(){ for(let r=1;r<=ROWS;r++) COLS.forEach(c=>refreshCell(c+r)); }
+function refreshCell(addr){
+  const el=document.getElementById('xcell-'+addr); if(!el) return;
+  const fmt=cellFmt[addr]||{};
+  el.textContent=dispVal(addr);
+  el.style.fontWeight    = fmt.bold?'bold':'';
+  el.style.fontStyle     = fmt.italic?'italic':'';
+  el.style.textDecoration= fmt.underline?'underline':'';
+  el.style.color         = fmt.color||'';
+  el.style.background    = fmt.bg||'';
+  el.style.outline       = fmt.border||'';
+  const dv=dispVal(addr);
+  const n=parseFloat((dv+'').replace(/\s/g,'').replace(',','.'));
+  el.style.textAlign=fmt.align||(!isNaN(n)&&dv!==''?'right':'left');
+  // cascade formulas
+  for(let r=1;r<=ROWS;r++) COLS.forEach(c=>{ const a=c+r; if(a!==addr&&(cellData[a]||'').startsWith('=')){const e2=document.getElementById('xcell-'+a);if(e2)e2.textContent=dispVal(a);} });
+}
+
+// ── NAME/FORMULA BAR ────────────────────────────────────────────────────────
+function updateNB(v){ const nb=document.getElementById('sim-name'); if(nb) nb.value=v; }
+function updateFB(addr){ const fi=document.getElementById('formula-input'); if(fi){fi.value=cellData[addr]||'';fi.dataset.cell=addr;} }
+function updateFmtBar(addr){
+  const fmt=cellFmt[addr]||{};
+  const set=(id,on)=>{ const b=document.getElementById(id); if(b) b.classList.toggle('fmt-active',!!on); };
+  set('fmt-bold',fmt.bold); set('fmt-italic',fmt.italic); set('fmt-under',fmt.underline);
+  set('fmt-left',fmt.align==='left'); set('fmt-center',fmt.align==='center'); set('fmt-right',fmt.align==='right');
+  const cc=document.getElementById('fmt-color'); if(cc) cc.value=fmt.color||'#000000';
+  const cb=document.getElementById('fmt-bg');    if(cb) cb.value=fmt.bg   ||'#ffffff';
+}
+
+// ── SELECTION ────────────────────────────────────────────────────────────────
+function clearHL(){ document.querySelectorAll('.xcell').forEach(c=>c.classList.remove('xcell-active','xcell-range','xcell-col-sel','xcell-row-sel','xcell-highlight')); document.querySelectorAll('.col-head').forEach(c=>{c.classList.remove('col-selected');c.style.outline='';}); document.querySelectorAll('.row-head').forEach(r=>r.classList.remove('row-selected')); }
+function selectCell(addr,fromClick){
+  clearHL(); selectedRange=[addr];
+  const el=document.getElementById('xcell-'+addr); if(el) el.classList.add('xcell-active');
+  updateNB(addr); updateFB(addr); updateFmtBar(addr);
+  buildFillHandle();
+  if(fromClick) checkTask('click',{addr});
+  if(fromClick){
+    const fi=document.getElementById('formula-input');
+    if(fi){ fi.dataset.cell=addr; fi.focus(); fi.select(); }
+  }
+}
+function selectRange(from,to){
+  clearHL(); selectedRange=[];
+  const fc=COLS.indexOf(from[0]),tc=COLS.indexOf(to[0]);
+  const fr=parseInt(from.slice(1)),tr=parseInt(to.slice(1));
+  for(let c=Math.min(fc,tc);c<=Math.max(fc,tc);c++)
+    for(let r=Math.min(fr,tr);r<=Math.max(fr,tr);r++){
+      const a=COLS[c]+r; selectedRange.push(a);
+      const el=document.getElementById('xcell-'+a); if(el) el.classList.add(selectedRange.length===1?'xcell-active':'xcell-range');
+    }
+  updateNB(from+':'+to); buildFillHandle();
+  checkTask('range',{from,to,addrs:selectedRange});
+}
+function selectCol(col){
+  clearHL(); selectedRange=[];
+  const th=document.querySelector(`.col-head[data-col="${col}"]`); if(th) th.classList.add('col-selected');
+  for(let r=1;r<=ROWS;r++){ const a=col+r; selectedRange.push(a); const el=document.getElementById('xcell-'+a); if(el) el.classList.add('xcell-col-sel'); }
+  updateNB(col+':'+col);
+  checkTask('col-select',{col});
+}
+function selectRow(row){
+  clearHL(); selectedRange=[];
+  const rh=document.querySelector(`.row-head[data-row="${row}"]`); if(rh) rh.classList.add('row-selected');
+  COLS.forEach(c=>{ const a=c+row; selectedRange.push(a); const el=document.getElementById('xcell-'+a); if(el) el.classList.add('xcell-row-sel'); });
+  updateNB(row+':'+row);
+}
+
+// ── MOUSE ────────────────────────────────────────────────────────────────────
+function dblClickCell(e,addr){
+  const fi=document.getElementById('formula-input'); if(!fi) return;
+  fi.dataset.cell=addr; fi.value=cellData[addr]||'';
+  fi.focus(); fi.setSelectionRange(fi.value.length,fi.value.length);
+}
+
+function navigateCell(addr,dr,dc){
+  const col=addr[0], row=parseInt(addr.slice(1));
+  const ci=COLS.indexOf(col);
+  const newCi=Math.min(Math.max(ci+dc,0),COLS.length-1);
+  const newRow=Math.min(Math.max(row+dr,1),ROWS);
+  const next=COLS[newCi]+newRow;
+  selectCell(next,false);
+  const fi=document.getElementById('formula-input');
+  if(fi){ fi.dataset.cell=next; fi.value=cellData[next]||''; }
+}
+
+// Global keydown: capture typing when a grid cell is active
+document.addEventListener('keydown',function gridKeydown(e){
+  const active=document.activeElement;
+  const tag=(active||{}).tagName||'';
+  // If already editing in an input/textarea/contenteditable, ignore
+  if(tag==='INPUT'||tag==='TEXTAREA'||((active||{}).isContentEditable)) return;
+  if(!selectedRange.length) return;
+  const addr=selectedRange[0];
+  const fi=document.getElementById('formula-input'); if(!fi) return;
+
+  const nav={'ArrowRight':[0,1],'ArrowLeft':[0,-1],'ArrowDown':[1,0],'ArrowUp':[-1,0]};
+  if(nav[e.key]){ e.preventDefault(); navigateCell(addr,...nav[e.key]); return; }
+  if(e.key==='Enter'||e.key==='F2'){ e.preventDefault(); fi.dataset.cell=addr; fi.value=cellData[addr]||''; fi.focus(); fi.setSelectionRange(fi.value.length,fi.value.length); return; }
+  if(e.key==='Delete'||e.key==='Backspace'){ e.preventDefault(); cellData[addr]=''; refreshCell(addr); fi.value=''; fi.dataset.cell=addr; fi.focus(); return; }
+  if(e.key==='Escape'||e.key.startsWith('F')||e.key.length>1) return;
+  // Printable character: start fresh input
+  if(!e.ctrlKey&&!e.metaKey&&!e.altKey&&e.key.length===1){
+    fi.dataset.cell=addr; fi.value=''; fi.focus();
+    // The typed char lands naturally in fi after focus
+  }
+});
+
+function cellMD(e,addr){ if(e.button!==0||isColDrag||isRowDrag||fillHandleActive) return; dragStart=addr; }
+function cellMO(e,addr){ if(!dragStart||!e.buttons||isColDrag||isRowDrag||fillHandleActive) return; if(dragStart!==addr) selectRange(dragStart,addr); }
+function cellClick(e,addr){
+  if(fillHandleActive) return;
+  if(e.shiftKey&&selectedRange.length){ selectRange(selectedRange[0],addr); return; }
+  selectCell(addr,true);
+}
+document.addEventListener('mouseup',()=>{ dragStart=null; });
+
+// ── COL RESIZE ──────────────────────────────────────────────────────────────
+function startColResize(e){ e.stopPropagation();e.preventDefault(); isColDrag=true; dragCol=e.target.dataset.col; dragX0=e.clientX; dragW0=colW(dragCol); document.addEventListener('mousemove',doColResize); document.addEventListener('mouseup',endColResize,{once:true}); }
+function doColResize(e){ if(!isColDrag)return; const w=Math.max(28,dragW0+(e.clientX-dragX0)); colWidths[dragCol]=w; document.querySelectorAll(`[data-col="${dragCol}"]`).forEach(el=>el.style.width=w+'px'); checkTask('col-resize',{col:dragCol,width:w}); }
+function endColResize(){ isColDrag=false; }
+
+// ── ROW RESIZE ──────────────────────────────────────────────────────────────
+function startRowResize(e){ e.stopPropagation();e.preventDefault(); isRowDrag=true; dragRowN=parseInt(e.target.dataset.row); dragY0=e.clientY; dragH0=rowH(dragRowN); document.addEventListener('mousemove',doRowResize); document.addEventListener('mouseup',endRowResize,{once:true}); }
+function doRowResize(e){ if(!isRowDrag)return; const h=Math.max(12,dragH0+(e.clientY-dragY0)); rowHeights[dragRowN]=h; const rows=document.querySelectorAll('#xgrid tbody tr'); if(rows[dragRowN-1]) rows[dragRowN-1].style.height=h+'px'; checkTask('row-resize',{row:dragRowN,height:h}); }
+function endRowResize(){ isRowDrag=false; }
+
+// ── FILL HANDLE ──────────────────────────────────────────────────────────────
+function buildFillHandle(){
+  document.querySelectorAll('.fill-handle-dot').forEach(d=>d.remove());
+  if(selectedRange.length!==1) return;
+  const addr=selectedRange[0];
+  const el=document.getElementById('xcell-'+addr); if(!el) return;
+  const dot=document.createElement('div'); dot.className='fill-handle-dot';
+  dot.title='Sleep om door te voeren'; dot.addEventListener('mousedown',startFill);
+  el.style.position='relative'; el.appendChild(dot);
+}
+function startFill(e){ e.stopPropagation();e.preventDefault(); if(!selectedRange.length) return; fillFrom=selectedRange[0]; fillHandleActive=true; document.addEventListener('mousemove',doFill); document.addEventListener('mouseup',endFill,{once:true}); }
+function doFill(e){
+  if(!fillHandleActive) return;
+  const els=document.elementsFromPoint(e.clientX,e.clientY);
+  const target=els.find(el=>el.classList&&el.classList.contains('xcell'));
+  if(target&&target.dataset.addr&&target.dataset.addr!==fillFrom) selectRange(fillFrom,target.dataset.addr);
+}
+function endFill(){
+  fillHandleActive=false;
+  if(!fillFrom||selectedRange.length<2){ fillFrom=null; return; }
+  const from=fillFrom, raw=cellData[from]||'', fr=parseRef(from);
+  const targets=selectedRange.filter(a=>a!==from);
+  const weekdays=['maandag','dinsdag','woensdag','donderdag','vrijdag','zaterdag','zondag'];
+  const months=['januari','februari','maart','april','mei','juni','juli','augustus','september','oktober','november','december'];
+  targets.forEach(addr=>{
+    const ref=parseRef(addr); if(!ref) return;
+    const dr=ref.row-fr.row, dc=COLS.indexOf(ref.col)-COLS.indexOf(fr.col);
+    if(raw.startsWith('=')){
+      cellData[addr]=raw.replace(/\$?([A-J])\$?(\d+)/g,(match,col,row)=>{
+        return COLS[Math.min(Math.max(COLS.indexOf(col.toUpperCase())+dc,0),COLS.length-1)]+(parseInt(row)+dr);
+      });
+    } else {
+      const wdi=weekdays.indexOf(raw.toLowerCase()), moi=months.indexOf(raw.toLowerCase());
+      if(wdi>=0) cellData[addr]=weekdays[(wdi+dr+700)%7];
+      else if(moi>=0) cellData[addr]=months[(moi+dr+120)%12];
+      else {
+        const n=parseFloat(raw); if(!isNaN(n)) cellData[addr]=''+(n+dr*(n-parseFloat(cellData[COLS[fr.col>0?fr.col:0]+(fr.row-1)]||n)));
+        else cellData[addr]=raw;
+      }
+    }
+    refreshCell(addr);
+  });
+  checkTask('fill-handle',{from,to:selectedRange[selectedRange.length-1],addrs:selectedRange});
+  fillFrom=null;
+}
+
+// ── FORMAT TOOLBAR ───────────────────────────────────────────────────────────
+function applyFmt(prop,val){
+  const addrs=selectedRange.length?selectedRange:['A1'];
+  addrs.forEach(addr=>{ if(!cellFmt[addr])cellFmt[addr]={}; if(prop==='bold'||prop==='italic'||prop==='underline') cellFmt[addr][prop]=!cellFmt[addr][prop]; else cellFmt[addr][prop]=val; refreshCell(addr); });
+  if(selectedRange[0]) updateFmtBar(selectedRange[0]);
+  checkTask('format',{addrs,prop,val});
+}
+
+// ── CONTEXT MENU ─────────────────────────────────────────────────────────────
+function showContextMenu(e){
+  e.preventDefault(); hideContextMenu();
+  const menu=document.createElement('div'); menu.id='ctx-menu';
+  menu.style.cssText=`position:fixed;left:${Math.min(e.clientX,window.innerWidth-210)}px;top:${Math.min(e.clientY,window.innerHeight-200)}px;background:#fff;border:1px solid #cdd1d8;border-radius:8px;box-shadow:0 4px 20px rgba(0,0,0,.15);z-index:500;min-width:200px;padding:4px 0;font-size:13px`;
+  const items=[
+    {l:'Naam definiëren…', a:()=>showNameDialog()},
+    {l:'Cellen opmaken…',  a:()=>showFormatDialog()},
+    {l:'Rijhoogte…',       a:()=>showRowHDialog()},
+    {l:'Kolombreedte…',    a:()=>showColWDialog()},
+    {l:'Samenvoegen',      a:()=>mergeCells()},
+  ];
+  items.forEach(item=>{ const div=document.createElement('div'); div.textContent=item.l; div.style.cssText='padding:8px 16px;cursor:pointer'; div.onmouseenter=()=>div.style.background='#e6f4ec'; div.onmouseleave=()=>div.style.background=''; div.onclick=()=>{ hideContextMenu(); item.a(); }; menu.appendChild(div); });
+  document.body.appendChild(menu); setTimeout(()=>document.addEventListener('click',hideContextMenu,{once:true}),10);
+}
+function hideContextMenu(){ const m=document.getElementById('ctx-menu'); if(m) m.remove(); }
+
+// ── DIALOGS ──────────────────────────────────────────────────────────────────
+function showNameDialog(){
+  const rng=selectedRange.length>1?selectedRange[0]+':'+selectedRange[selectedRange.length-1]:selectedRange[0]||'A1';
+  showModal('Naam definiëren',`<label style="font-size:12px;color:#666;display:block;margin-bottom:4px">Naam</label><input id="dlg-name-inp" style="width:100%;padding:6px 8px;border:1px solid #cdd1d8;border-radius:6px;font-size:13px;margin-bottom:12px"><label style="font-size:12px;color:#666;display:block;margin-bottom:4px">Bereik</label><input style="width:100%;padding:6px 8px;border:1px solid #cdd1d8;border-radius:6px;font-size:13px;background:#f7f8fa" value="${rng}" readonly>`,()=>{
+    const name=(document.getElementById('dlg-name-inp')||{}).value||''; if(!name.trim()) return;
+    namedRanges[name.trim()]=selectedRange.slice(); checkTask('context-menu',{action:'name-range',rangeName:name.trim()}); showToast(`Naam "${name.trim()}" aangemaakt voor ${rng}`);
+  });
+  setTimeout(()=>{ const el=document.getElementById('dlg-name-inp'); if(el) el.focus(); },80);
+}
+
+function showFormatDialog(){
+  const addr=selectedRange[0]||'A1'; const fmt=cellFmt[addr]||{};
+  showModal('Cellen opmaken',`
+    <div style="margin-bottom:14px">
+      <div style="font-size:12px;font-weight:600;color:#444;margin-bottom:8px">Getalnotatie</div>
+      <div style="display:flex;flex-direction:column;gap:6px">
+        ${[['# ##0,##','Getal (NBN: 23 654)'],['valuta','Valuta (€ 1 589,00)'],['datum','Datum (jjjj-mm-dd)'],['# ##0 %','Procent (15 %)'],['# ##0,00 %','Procent (15,00 %)']].map(([v,l])=>`<label style="display:flex;align-items:center;gap:8px;padding:7px 10px;border:1.5px solid ${fmt.numFmt===v?'#107c41':'#e2e5ea'};border-radius:6px;cursor:pointer;font-size:12.5px"><input type="radio" name="nfmt" value="${v}" ${fmt.numFmt===v?'checked':''} style="accent-color:#107c41"><span>${l}</span></label>`).join('')}
+      </div>
+    </div>
+    <div>
+      <div style="font-size:12px;font-weight:600;color:#444;margin-bottom:8px">Rand</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        ${[['geen rand','Geen'],['buitenste rand','Omlijnen'],['alle randen','Alle randen'],['dikke rand','Dikke rand']].map(([v,l])=>`<button class="brd-btn" data-b="${v}" style="padding:6px 12px;border:1.5px solid #e2e5ea;border-radius:6px;cursor:pointer;font-size:12px;background:#fff">${l}</button>`).join('')}
+      </div>
+    </div>`,
+  ()=>{
+    const sel=document.querySelector('input[name="nfmt"]:checked');
+    if(sel){ selectedRange.forEach(a=>{ if(!cellFmt[a])cellFmt[a]={}; cellFmt[a].numFmt=sel.value; refreshCell(a); }); checkTask('number-format',{cell:selectedRange[0],format:sel.value}); }
+    const bsel=document.querySelector('.brd-btn.brd-sel');
+    if(bsel){ const bt=bsel.dataset.b; let css=''; if(bt==='buitenste rand'||bt==='alle randen') css='2px solid #333'; if(bt==='dikke rand') css='3px solid #107c41'; selectedRange.forEach(a=>{ if(!cellFmt[a])cellFmt[a]={}; if(css) cellFmt[a].outline=css; else delete cellFmt[a].outline; refreshCell(a); }); checkTask('cell-border',{borderType:bt}); }
+  });
+  setTimeout(()=>{
+    document.querySelectorAll('.brd-btn').forEach(b=>{ b.onclick=()=>{ document.querySelectorAll('.brd-btn').forEach(x=>{x.classList.remove('brd-sel');x.style.borderColor='#e2e5ea';x.style.background='#fff';}); b.classList.add('brd-sel');b.style.borderColor='#107c41';b.style.background='#e6f4ec'; }; });
+    document.querySelectorAll('input[name="nfmt"]').forEach(r=>{ r.onchange=()=>{ document.querySelectorAll('label:has(input[name="nfmt"])').forEach(l=>l.style.borderColor='#e2e5ea'); r.closest('label').style.borderColor='#107c41'; }; });
+  },60);
+}
+
+function showRowHDialog(){
+  const row=selectedRange.length?parseInt(selectedRange[0].slice(1)):1;
+  showModal('Rijhoogte',`<label style="font-size:12px;color:#666;display:block;margin-bottom:4px">Rijhoogte (punten)</label><input id="dlg-rh" type="number" value="${rowH(row)}" style="width:100%;padding:6px 8px;border:1px solid #cdd1d8;border-radius:6px;font-size:13px">`,()=>{
+    const h=parseInt((document.getElementById('dlg-rh')||{}).value)||DEFAULT_H;
+    rowHeights[row]=h; const rows=document.querySelectorAll('#xgrid tbody tr'); if(rows[row-1]) rows[row-1].style.height=h+'px';
+    checkTask('row-resize',{row,height:h}); showToast(`Rij ${row}: hoogte = ${h} ptn`);
+  });
+}
+function showColWDialog(){
+  const col=selectedRange.length?selectedRange[0][0]:'A';
+  showModal('Kolombreedte',`<label style="font-size:12px;color:#666;display:block;margin-bottom:4px">Kolombreedte (punten)</label><input id="dlg-cw" type="number" value="${colW(col)}" style="width:100%;padding:6px 8px;border:1px solid #cdd1d8;border-radius:6px;font-size:13px">`,()=>{
+    const w=parseInt((document.getElementById('dlg-cw')||{}).value)||DEFAULT_W;
+    colWidths[col]=w; document.querySelectorAll(`[data-col="${col}"]`).forEach(el=>el.style.width=w+'px');
+    checkTask('col-resize',{col,width:w}); showToast(`Kolom ${col}: breedte = ${w} ptn`);
+  });
+}
+
+function mergeCells(){
+  if(selectedRange.length<2){ showToast('Selecteer meerdere cellen om samen te voegen.'); return; }
+  const master=selectedRange[0], masterContent=cellData[master]||'';
+  selectedRange.slice(1).forEach(addr=>{ mergedSet.add(addr); const el=document.getElementById('xcell-'+addr); if(el){el.style.display='none';el.textContent='';} });
+  showToast(`Cellen samengevoegd – inhoud "${masterContent}" bewaard in ${master}`);
+  checkTask('merge-cells',{target:selectedRange[0]+':'+selectedRange[selectedRange.length-1]});
+}
+
+function showModal(title,body,onOk){
+  const ov=document.createElement('div'); ov.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:300;display:flex;align-items:center;justify-content:center';
+  ov.innerHTML=`<div style="background:#fff;border-radius:14px;padding:24px;width:390px;box-shadow:0 12px 48px rgba(0,0,0,.2);max-height:80vh;overflow-y:auto"><h3 style="font-size:15px;font-weight:600;margin-bottom:16px;color:#1a1d23">${title}</h3><div>${body}</div><div style="display:flex;gap:8px;justify-content:flex-end;margin-top:20px"><button onclick="this.closest('[style*=fixed]').remove()" style="padding:8px 16px;border-radius:8px;border:1px solid #cdd1d8;background:#fff;cursor:pointer;font-size:13px">Annuleren</button><button id="modal-ok" style="padding:8px 16px;border-radius:8px;border:none;background:#107c41;color:#fff;cursor:pointer;font-size:13px">OK</button></div></div>`;
+  document.body.appendChild(ov);
+  document.getElementById('modal-ok').onclick=()=>{ onOk&&onOk(); ov.remove(); };
+}
+function showToast(msg){ const t=document.createElement('div'); t.style.cssText='position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#107c41;color:#fff;padding:10px 20px;border-radius:8px;font-size:13px;z-index:600;box-shadow:0 4px 16px rgba(0,0,0,.2)'; t.textContent=msg; document.body.appendChild(t); setTimeout(()=>t.remove(),2500); }
+
+// ── SHEET RENAME ──────────────────────────────────────────────────────────────
+function setupSheetTabs(){
+  const tab=document.getElementById('sheet-tab-1'); if(!tab) return;
+  tab.ondblclick=()=>{
+    tab.contentEditable='true'; tab.focus();
+    const sel=window.getSelection(),rng=document.createRange(); rng.selectNodeContents(tab); sel.removeAllRanges(); sel.addRange(rng);
+    const finish=()=>{ tab.contentEditable='false'; sheetTabName=tab.textContent.trim(); checkTask('sheet-rename',{targetName:sheetTabName}); };
+    tab.onblur=finish; tab.onkeydown=e=>{ if(e.key==='Enter'){e.preventDefault();tab.blur();} };
+  };
+}
+
+// ── FORMULA BAR ──────────────────────────────────────────────────────────────
+function setupFormulaBar(){
+  const fi=document.getElementById('formula-input'); if(!fi) return;
+  fi.dataset.cell='A1';
+  fi.addEventListener('keydown',function(e){
+    const addr=this.dataset.cell||'A1';
+    if(e.key==='Enter'){ e.preventDefault(); commitCell(addr,this.value); const row=parseInt(addr.slice(1)); const next=addr[0]+(row<ROWS?row+1:row); selectCell(next); this.value=cellData[next]||''; this.dataset.cell=next; }
+    if(e.key==='Tab'){ e.preventDefault(); commitCell(addr,this.value); const ci=COLS.indexOf(addr[0]); const next=(ci<COLS.length-1?COLS[ci+1]:addr[0])+addr.slice(1); selectCell(next); this.value=cellData[next]||''; this.dataset.cell=next; }
+    if(e.key==='Escape'){ this.value=cellData[addr]||''; refreshCell(addr); }
+  });
+  fi.addEventListener('input',function(){ const addr=this.dataset.cell||'A1'; const el=document.getElementById('xcell-'+addr); if(el) el.textContent=this.value; });
+}
+function commitCell(addr,val){
+  cellData[addr]=val; refreshCell(addr);
+  checkTask('input',{addr,val}); buildFillHandle();
+}
+
+// ── CHART WIZARD ──────────────────────────────────────────────────────────────
+function showChartWizard(task){
+  const types=task.chartTypes||['Kolom','Staaf','Lijn','Cirkel','Spreiding'];
+  const icons={Kolom:'📊',Staaf:'📉',Lijn:'📈',Cirkel:'🥧',Spreiding:'⬛'};
+  showModal('📊 Grafiek invoegen',`<p style="font-size:12px;color:#666;margin-bottom:16px">Kies het grafiektype</p><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">${types.map(tp=>`<button class="chart-type-btn" data-type="${tp}" style="padding:14px;border:2px solid #e2e5ea;border-radius:10px;cursor:pointer;font-size:13px;background:#f7f8fa;font-family:DM Sans,sans-serif">${icons[tp]||'📊'} ${tp}</button>`).join('')}</div>`,
+  ()=>{
+    const btn=document.querySelector('.chart-type-btn.chart-sel'); if(!btn){showToast('Kies eerst een type');return;}
+    const type=btn.dataset.type;
+    if(task.requiredChartType&&type.toLowerCase()!==task.requiredChartType.toLowerCase()){showToast(`Kies "${task.requiredChartType}" voor deze oefening`);return;}
+    showChartPreview(type); markCorrect();
+  });
+  setTimeout(()=>document.querySelectorAll('.chart-type-btn').forEach(btn=>{ btn.onclick=()=>{ document.querySelectorAll('.chart-type-btn').forEach(b=>{b.classList.remove('chart-sel');b.style.borderColor='#e2e5ea';b.style.background='#f7f8fa';}); btn.classList.add('chart-sel');btn.style.borderColor='#107c41';btn.style.background='#e6f4ec'; }; }),60);
+}
+function showChartPreview(type){
+  const ex=document.getElementById('chart-preview'); if(ex) ex.remove();
+  const div=document.createElement('div'); div.id='chart-preview';
+  div.style.cssText='background:#fff;border:1px solid #e2e5ea;border-radius:10px;padding:16px;margin-top:12px;text-align:center';
+  div.innerHTML=`<div style="font-size:11px;color:#9aa0ad;margin-bottom:6px;font-weight:500">${type}grafiek</div>${miniChart(type)}<div style="font-size:11px;color:#9aa0ad;margin-top:6px">Grafiektitel</div>`;
+  const wrap=document.querySelector('.excel-wrap'); if(wrap) wrap.insertAdjacentElement('afterend',div);
+}
+function miniChart(type){
+  const W=300,H=140,P=30,vals=[23576,15025,1752,20987,35265],labels=['Soc','Net','Radio','Druk','TV'],colors=['#107c41','#1565c0','#f59e0b','#c0392b','#8b5cf6'],mx=Math.max(...vals);
+  if(type==='Cirkel'){const tot=vals.reduce((a,b)=>a+b,0);let ang=-Math.PI/2;return `<svg width="160" height="150" style="display:block;margin:0 auto">${vals.map((v,i)=>{const sl=v/tot*2*Math.PI,x1=80+55*Math.cos(ang),y1=75+55*Math.sin(ang);ang+=sl;const x2=80+55*Math.cos(ang),y2=75+55*Math.sin(ang);return `<path d="M80,75 L${x1.toFixed(1)},${y1.toFixed(1)} A55,55 0 ${sl>Math.PI?1:0},1 ${x2.toFixed(1)},${y2.toFixed(1)} Z" fill="${colors[i]}" stroke="#fff" stroke-width="2"/>`;}).join('')}</svg>`;}
+  if(type==='Spreiding'){const pts=[[12,100],[10,200],[8,300],[6,400],[4,500],[2,600]],mp=pts.map(([x,y])=>[P+(x/12)*(W-P*2),H-P-(y/600)*(H-P*2)]);return `<svg width="${W}" height="${H}" style="display:block;margin:0 auto"><line x1="${P}" y1="${H-P}" x2="${W-P}" y2="${H-P}" stroke="#ddd"/><line x1="${P}" y1="${P}" x2="${P}" y2="${H-P}" stroke="#ddd"/><path d="${mp.map(([x,y],i)=>(i?'L':'M')+x.toFixed(1)+','+y.toFixed(1)).join(' ')}" fill="none" stroke="#107c41" stroke-width="2"/>${mp.map(([x,y])=>`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="4" fill="#107c41"/>`).join('')}</svg>`;}
+  if(type==='Staaf'){const bh=(H-P*2)/vals.length;return `<svg width="${W}" height="${H}" style="display:block;margin:0 auto"><line x1="${P}" y1="${P}" x2="${P}" y2="${H-P}" stroke="#ddd"/>${vals.map((v,i)=>`<rect x="${P}" y="${(P+i*bh+2).toFixed(1)}" width="${((v/mx)*(W-P*2)).toFixed(1)}" height="${Math.max(4,bh-4).toFixed(1)}" fill="${colors[i]}" rx="2"/><text x="${P+6}" y="${(P+i*bh+bh/2+4).toFixed(1)}" font-size="9" fill="#fff">${labels[i]}</text>`).join('')}</svg>`;}
+  if(type==='Lijn'){const pts2=vals.map((v,i)=>[P+i*((W-P*2)/(vals.length-1)),H-P-(v/mx)*(H-P*2)]);return `<svg width="${W}" height="${H}" style="display:block;margin:0 auto"><line x1="${P}" y1="${H-P}" x2="${W-P}" y2="${H-P}" stroke="#ddd"/><line x1="${P}" y1="${P}" x2="${P}" y2="${H-P}" stroke="#ddd"/><polyline points="${pts2.map(p=>p.map(x=>x.toFixed(1)).join(',')).join(' ')}" fill="none" stroke="#107c41" stroke-width="2.5"/>${pts2.map(([x,y],i)=>`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="4" fill="${colors[i]}"/><text x="${x.toFixed(1)}" y="${(H-P+11).toFixed(1)}" font-size="9" fill="#666" text-anchor="middle">${labels[i]}</text>`).join('')}</svg>`;}
+  const bw=(W-P*2)/vals.length-4;return `<svg width="${W}" height="${H}" style="display:block;margin:0 auto"><line x1="${P}" y1="${H-P}" x2="${W-P}" y2="${H-P}" stroke="#ddd"/><line x1="${P}" y1="${P}" x2="${P}" y2="${H-P}" stroke="#ddd"/>${vals.map((v,i)=>{const bh2=(v/mx)*(H-P*2),x=P+i*((W-P*2)/vals.length)+2,y=H-P-bh2;return `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${bw.toFixed(1)}" height="${bh2.toFixed(1)}" fill="${colors[i]}" rx="2"/><text x="${(x+bw/2).toFixed(1)}" y="${(H-P+11).toFixed(1)}" font-size="9" fill="#666" text-anchor="middle">${labels[i]}</text>`;}).join('')}</svg>`;
+}
+
+// ── TASK CHECKING ─────────────────────────────────────────────────────────────
+function checkTask(type,data){
+  const f=currentFicheRef; if(!f) return;
+  const task=f.tasks[activeTask]; if(!task||task.type!==type) return;
+  let ok=false;
+  if(type==='click')       ok=data.addr===task.target;
+  if(type==='col-select')  ok=data.col===task.target;
+  if(type==='col-resize')  ok=true;
+  if(type==='row-resize')  ok=true;
+  if(type==='chart')       ok=true;
+  if(type==='format')      ok=true;
+  if(type==='merge-cells') ok=true;
+  if(type==='cell-border') ok=true;
+  if(type==='number-format') ok=true;
+  if(type==='sheet-rename') ok=true;
+  if(type==='context-menu') ok=data.action===task.action;
+  if(type==='fill-handle') ok=true;
+  if(type==='input'){
+    const raw=(data.val||'').toString().trim(), exp=(task.expected||'').toString().trim();
+    if(data.addr!==task.target) return;
+    if(raw.startsWith('=')&&exp.startsWith('=')){
+      const cv=evalF(raw.slice(1)),ev=evalF(exp.slice(1));
+      ok=(typeof cv==='number'&&typeof ev==='number'&&Math.abs(cv-ev)<0.5)||raw.replace(/\s/g,'').toLowerCase()===exp.replace(/\s/g,'').toLowerCase();
+    } else ok=raw.toLowerCase()===exp.toLowerCase();
+    ok?markCorrect():markWrong(exp); return;
+  }
+  if(type==='range'){
+    if(task.target){ const [a,b]=task.target.split(':'),fr=parseRef(a),tr=parseRef(b); if(fr&&tr){ const exp=expandR(fr,tr); ok=exp.length===data.addrs.length&&exp.every(x=>data.addrs.includes(x)); } }
+  }
+  if(ok) markCorrect();
+}
+function markCorrect(){ const fb=document.getElementById('task-feedback'); if(!fb||fb.classList.contains('correct'))return; fb.className='task-feedback correct'; fb.innerHTML='✔ Correct! Goed gedaan.'; const nb=document.getElementById('next-btn'); if(nb) nb.disabled=false; }
+function markWrong(exp){ const fb=document.getElementById('task-feedback'); if(!fb)return; fb.className='task-feedback wrong'; fb.innerHTML=`✗ Nog niet juist${exp?`. Verwacht: <code>${exp}</code>`:'.'}`; }
+
+// ── RENDER TASK ────────────────────────────────────────────────────────────────
+function renderTask(f){
+  currentFicheRef=f; const task=f.tasks[activeTask]; if(!task) return;
+  const dots=document.getElementById('task-dots');
+  if(dots) dots.innerHTML=f.tasks.map((_,i)=>`<div class="task-dot ${i<activeTask?'done':i===activeTask?'active':''}"></div>`).join('');
+  const lbl=document.getElementById('task-label'); if(lbl) lbl.textContent=`Opdracht ${activeTask+1}/${f.tasks.length}`;
+  const tt=document.getElementById('task-text'); if(tt) tt.innerHTML=task.text;
+  const fb=document.getElementById('task-feedback'); if(fb) fb.className='task-feedback';
+  const nb=document.getElementById('next-btn'); if(nb) nb.disabled=true;
+  if(task.prefill) Object.entries(task.prefill).forEach(([a,v])=>{ cellData[a]=v; refreshCell(a); });
+  clearHL();
+  if((task.type==='click'||task.type==='input'||task.type==='format')&&task.target){ const el=document.getElementById('xcell-'+task.target); if(el){el.classList.add('xcell-highlight');selectCell(task.target);} }
+  if(task.type==='range'&&task.target){ const [a,b]=task.target.split(':'),fr=parseRef(a),tr=parseRef(b); if(fr&&tr) expandR(fr,tr).forEach(addr=>{ const el=document.getElementById('xcell-'+addr); if(el) el.classList.add('xcell-highlight'); }); }
+  if(task.type==='col-select'&&task.target){ const th=document.querySelector(`.col-head[data-col="${task.target}"]`); if(th) th.style.outline='2px solid #107c41'; }
+  if(task.type==='fill-handle'&&task.from){ const el=document.getElementById('xcell-'+task.from); if(el){el.classList.add('xcell-highlight');selectCell(task.from);} }
+  const ftb=document.getElementById('fmt-toolbar'); if(ftb) ftb.style.display=(task.type==='format')?'flex':'none';
+  const cb=document.getElementById('chart-btn'); if(cb) cb.remove();
+  if(task.type==='chart'){ const btn=document.createElement('button'); btn.id='chart-btn'; btn.className='btn btn-secondary'; btn.style.marginTop='8px'; btn.textContent='📊 Grafiek invoegen…'; btn.onclick=()=>showChartWizard(task); document.querySelector('.practice-header').appendChild(btn); }
+  buildFillHandle();
+}
+
+// ── LOAD FICHE ────────────────────────────────────────────────────────────────
+function loadFiche(id){
+  activeFiche=id; activeTask=0; cellData={}; cellFmt={}; colWidths={}; rowHeights={}; mergedSet=new Set(); selectedRange=[]; namedRanges={};
+  const f=fiches.find(x=>x.id===id); if(!f) return; currentFicheRef=f;
+  document.getElementById('theory-content').innerHTML=f.theory;
+  renderPractice(f); buildSidebar(); updateProgress();
+}
+function renderPractice(f){
+  const pc=document.getElementById('practice-content');
+  pc.innerHTML=`<div class="practice-header"><div class="task-progress"><div class="task-dots" id="task-dots"></div><span class="task-label" id="task-label"></span></div><div class="task-text" id="task-text"></div><div class="task-feedback" id="task-feedback"></div></div>
+  <div class="excel-wrap" oncontextmenu="showContextMenu(event)">
+    <div class="ribbon"><span class="ribbon-tab active">Start</span><span class="ribbon-tab">Invoegen</span><span class="ribbon-tab">Pagina-indeling</span><span class="ribbon-tab">Formules</span><span class="ribbon-tab">Gegevens</span></div>
+    <div id="fmt-toolbar" style="display:none;align-items:center;gap:4px;padding:5px 10px;background:#f0f0f0;border-bottom:1px solid #e2e5ea;flex-wrap:wrap">
+      <button id="fmt-bold"   class="fmt-btn" onclick="applyFmt('bold')"         title="Vet (Ctrl+B)"><b>B</b></button>
+      <button id="fmt-italic" class="fmt-btn" onclick="applyFmt('italic')"       title="Cursief (Ctrl+I)"><i>I</i></button>
+      <button id="fmt-under"  class="fmt-btn" onclick="applyFmt('underline')"    title="Onderlijnen (Ctrl+U)"><u>U</u></button>
+      <div style="width:1px;height:18px;background:#cdd1d8;margin:0 3px"></div>
+      <button id="fmt-left"   class="fmt-btn" onclick="applyFmt('align','left')"   title="Links">⬅</button>
+      <button id="fmt-center" class="fmt-btn" onclick="applyFmt('align','center')" title="Centreren">☰</button>
+      <button id="fmt-right"  class="fmt-btn" onclick="applyFmt('align','right')"  title="Rechts">➡</button>
+      <div style="width:1px;height:18px;background:#cdd1d8;margin:0 3px"></div>
+      <label style="font-size:11px;color:#555;display:flex;align-items:center;gap:3px" title="Tekstkleur">A <input id="fmt-color" type="color" value="#000000" style="width:22px;height:20px;border:none;cursor:pointer;padding:0" onchange="applyFmt('color',this.value)"></label>
+      <label style="font-size:11px;color:#555;display:flex;align-items:center;gap:3px" title="Achtergrondkleur">▣ <input id="fmt-bg" type="color" value="#ffffff" style="width:22px;height:20px;border:none;cursor:pointer;padding:0" onchange="applyFmt('bg',this.value)"></label>
+      <div style="width:1px;height:18px;background:#cdd1d8;margin:0 3px"></div>
+      <button class="fmt-btn" onclick="showFormatDialog()" title="Cellen opmaken">⚙ Opmaken…</button>
+      <button class="fmt-btn" onclick="mergeCells()"       title="Samenvoegen en centreren">⊞ Samenvoegen</button>
+    </div>
+    <div class="formula-row"><input class="name-box" id="sim-name" value="A1" readonly><span class="fx-sym">fx</span><input id="formula-input" placeholder="Klik een cel of typ een formule…"></div>
+    <div class="grid-wrap"><table class="xgrid" id="xgrid"></table></div>
+    <div class="sheet-tabs"><div class="sheet-tab active" id="sheet-tab-1">Blad1</div><div class="sheet-tab">Blad2</div><span style="margin-left:6px;color:#9aa0ad;font-size:18px;cursor:pointer" title="Nieuw blad">+</span></div>
+  </div>
+  <div class="bottom-nav"><button class="btn btn-primary" id="next-btn" onclick="nextTask()" disabled>Volgende opdracht →</button><button class="btn btn-secondary" onclick="resetExercise()">↺ Opnieuw</button></div>
+  <div id="completion-banner"></div>`;
+  buildGrid(); setupFormulaBar(); setupSheetTabs(); renderTask(f);
+}
+function nextTask(){
+  const f=currentFicheRef; if(!f) return; activeTask++;
+  if(activeTask<f.tasks.length){ renderTask(f); const fi=document.getElementById('formula-input'); if(fi){fi.value='';fi.dataset.cell='A1';} }
+  else{ done.add(f.id); buildSidebar(); updateProgress(); showCompletion(f); }
+}
+function showCompletion(f){
+  const bn=document.querySelector('.bottom-nav'); if(bn) bn.style.display='none';
+  const banner=document.getElementById('completion-banner'); const idx=fiches.findIndex(x=>x.id===f.id)+1; const nxt=fiches[idx];
+  banner.style.display='block';
+  banner.innerHTML=`<div style="font-size:36px;margin-bottom:12px">✓</div><h2>Fiche ${f.id} voltooid!</h2><p style="margin:8px 0 20px">${f.title}</p>${nxt?`<button class="btn" style="background:rgba(255,255,255,.2);color:#fff;border:1.5px solid rgba(255,255,255,.5);font-size:14px" onclick="loadFiche('${nxt.id}')">Volgende: ${nxt.id} →</button>`:'<p>🎉 Alle fiches voltooid!</p>'}`;
+}
+function resetExercise(){ cellData={}; cellFmt={}; colWidths={}; rowHeights={}; mergedSet=new Set(); activeTask=0; selectedRange=[]; const f=currentFicheRef; if(f) renderPractice(f); }
+function updateProgress(){ const pct=Math.round(done.size/fiches.length*100); document.getElementById('progress-bar').style.width=pct+'%'; document.getElementById('progress-text').textContent=`${done.size} / ${fiches.length} fiches voltooid`; }
+
+function buildSidebar(){
+  const sb=document.getElementById('sidebar-inner'); sb.innerHTML='';
+  chapters.forEach((ch,ci)=>{
+    const div=document.createElement('div'); div.className='sidebar-chapter';
+    const list=document.createElement('div'); list.className='fiche-list';
+    const chF=fiches.filter(f=>f.chapter===ch);
+    const allDone=chF.every(f=>done.has(f.id)),someDone=chF.some(f=>done.has(f.id));
+    const btn=document.createElement('button'); btn.className='ch-btn'+(activeFiche&&chF.find(f=>f.id===activeFiche)?' open':'');
+    btn.innerHTML=`<span class="ch-icon">${allDone?'✓':someDone?'~':(ci+1)}</span>${ch}<span class="ch-arrow">›</span>`;
+    chF.forEach(f=>{ const fb=document.createElement('button'); fb.className='fiche-btn'+(done.has(f.id)?' done':'')+(f.id===activeFiche?' active':''); fb.innerHTML=`<span class="fnum">${f.id}</span>${f.title.length>38?f.title.slice(0,38)+'…':f.title}<span class="done-dot"></span>`; fb.onclick=()=>loadFiche(f.id); list.appendChild(fb); });
+    if(activeFiche&&chF.find(f=>f.id===activeFiche)){list.classList.add('visible');btn.classList.add('open');}
+    btn.onclick=()=>{ const isOpen=btn.classList.contains('open'); document.querySelectorAll('.ch-btn').forEach(b=>b.classList.remove('open')); document.querySelectorAll('.fiche-list').forEach(l=>l.classList.remove('visible')); if(!isOpen){btn.classList.add('open');list.classList.add('visible');} };
+    div.appendChild(btn); div.appendChild(list); sb.appendChild(div);
+  });
+}
+
+buildSidebar();
+loadFiche('R01');
+</script>
+</body>
+</html>
